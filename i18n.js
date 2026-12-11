@@ -1,5 +1,10 @@
 /* Traduções do site. Chave = texto em português; valores = [inglês, espanhol, alemão]. */
 window.I18N={
+"Briefing de identidade visual": [
+"Brand identity brief (PT)",
+"Briefing de identidad visual (PT)",
+"Markenidentität-Briefing (PT)"
+],
 "Pausar animação": [
 "Pause animation",
 "Pausar animación",

@@ -22,6 +22,7 @@ As telas do Sistema de Gestão Acadêmica (Faculdade IDE) em `capas/ide-*.jpg` u
 - `curriculo-luiz-sarmento.pdf` — currículo em uma página (português); traduções em `cv-luiz-sarmento-en.pdf`, `cv-luiz-sarmento-es.pdf` e `lebenslauf-luiz-sarmento-de.pdf`
 - `app.js` — comportamento da página; `inicio.js` — tema salvo antes de a página aparecer
 - `fontes/` — Chakra Petch e DM Sans hospedadas no próprio site (nenhuma chamada ao Google)
+- `briefing/` — questionário de identidade visual para clientes (luizsarmentopereira.github.io/briefing/). As perguntas e opções ficam em `briefing/dados.js`; o motor e o prompt gerado, em `briefing/app.js`. As respostas ficam só no navegador do cliente até ele enviar pelo WhatsApp, por e-mail ou baixar o arquivo `.md`.
 
 ## Segurança
 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Briefing de identidade visual · luiz sarmento</title>
+<meta name="description" content="Questionário para criar a identidade visual da sua marca: história, público, personalidade, moodboard, cores, tipografia e logo. No final, as respostas chegam para o Luiz pelo WhatsApp ou e-mail.">
+<link rel="preload" href="../fontes/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/dm-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fontes/fontes.css">
+<link rel="stylesheet" href="fontes/fontes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="../marca/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../marca/favicon-32.png">
+<link rel="apple-touch-icon" href="../marca/apple-touch-icon.png">
+<meta name="theme-color" content="#f3ead8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131419" media="(prefers-color-scheme: dark)">
+<script src="../inicio.js"></script>
+</head>
+<body>
+<a class="skip" href="#etapa">Pular para as perguntas</a>
+<header class="top">
+ <div class="wrap hd">
+  <a class="logo" href="../" aria-label="luiz sarmento, voltar ao portfólio"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" fill="#fbf6ec"/><rect x="15" y="15" width="30" height="30" fill="#f26a1b" transform="rotate(45 30 30)"/><rect x="55" y="15" width="30" height="30" fill="#1b1d24" transform="rotate(45 70 30)"/><rect x="15" y="55" width="30" height="30" fill="#1b1d24" transform="rotate(45 30 70)"/><rect x="55" y="55" width="30" height="30" fill="#2a9d8f" transform="rotate(45 70 70)"/><rect x="45" y="45" width="10" height="10" fill="#ffb81c"/></svg>luiz sarmento</a>
+  <span id="salvo" class="salvo" aria-hidden="true">✓ salvo</span>
+  <button type="button" id="thm" class="thm"></button>
+ </div>
+ <div class="wrap">
+  <h1>Briefing de identidade visual</h1>
+  <p class="sub">Responda no seu ritmo: tudo fica salvo neste navegador e só chega até mim quando você enviar no final. Leva uns 15 minutos.</p>
+ </div>
+ <div class="wrap"><ol class="passos" id="passos" aria-label="Etapas do briefing"></ol></div>
+ <div class="prog" id="prog" role="progressbar" aria-label="Progresso" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1"><i></i></div>
+</header>
+<main class="wrap">
+ <section class="etapa" id="etapa" aria-live="off"></section>
+</main>
+<footer class="wrap pe">
+ <p>Suas respostas ficam guardadas só neste navegador até o envio. Nada é enviado automaticamente.</p>
+ <button type="button" class="lnk" id="reset">Apagar respostas e recomeçar</button>
+</footer>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<noscript><p class="wrap">Este questionário precisa de JavaScript ativado.</p></noscript>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
