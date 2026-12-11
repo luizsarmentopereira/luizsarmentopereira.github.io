@@ -3,181 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luiz Sarmento · Portfólio</title>
-<meta name="claude:search" content="Portfólio e currículo de um desenvolvedor de sites, sistemas web e automações, com um botão que alterna entre a versão para clientes e a versão para recrutadores. Mostra serviços oferecidos, projetos entregues com capas clicáveis, como funciona o trabalho, sobre, experiência, formação e contato por WhatsApp. Estilo página pessoal profissional em azul-oceano com destaques em coral.">
+<title>luiz sarmento · sites e sistemas web</title>
+<meta name="claude:search" content="Portfólio e currículo de um desenvolvedor de sites, sistemas web e automações, com um botão que alterna entre a versão para clientes e a versão para recrutadores. Mostra serviços oferecidos, projetos entregues com capas clicáveis, como funciona o trabalho, sobre, experiência, formação e contato por WhatsApp. Identidade visual própria inspirada em capas de fita de locadora e cobogós: fundo creme, blocos grafite, quatro listras laranja, amarelo, vermelho e verde, e uma carteirinha de sócio com a foto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="icon" href="marca/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="marca/favicon-32.png">
+<link rel="apple-touch-icon" href="marca/apple-touch-icon.png">
+<meta name="theme-color" content="#1b1d24">
+<meta name="description" content="Sites, landing pages e sistemas web com login e banco de dados para clínicas, cursos, instituições e pequenos negócios. Do rascunho ao sistema no ar.">
 <style>
-/* VOICE  pessoal e profissional, sóbrio com um toque de Recife
-   IDEA   o recife de corais de Recife: mar profundo + coral, e um "mapa" da carreira como uma carta náutica em escala de tempo
-   PICTURE linha do tempo 2013–2029 em escala real: formação, trabalho e projetos convergindo para dados
-   COLOUR mar #0b3a5b dominante, areia #f6f3ee, coral #ff6b4a como destaque
-   TYPE   Sora (títulos) + Inter (texto)
-   LAYOUT faixa azul com foto + nome + contato; carta da carreira logo abaixo em largura total; seções em colunas; no celular tudo empilha */
-:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#0a1620);--card:light-dark(#ffffff,#10212f);--ink:light-dark(#10202e,#e8eef3);--mute:light-dark(#4d5d6b,#9fb1c0);--line:light-dark(#dcd6cc,#22384a);--sea:light-dark(#0b3a5b,#0d2c44);--sea2:light-dark(#16577f,#1d5a82);--coral:light-dark(#e2532f,#ff7a5a);--sand:light-dark(#efe8dc,#152a3a);--chip:light-dark(#eef3f7,#16293a)}
+/* IDENTIDADE luiz sarmento · locadora + cobogó
+   CORES  creme fita #fbf6ec, grafite videocassete #1b1d24, laranja 3 em 1 #f26a1b,
+          amarelo lançamento #ffb81c, vermelho rec #d93a26, verde K7 #2a9d8f
+   TIPO   Chakra Petch (títulos) + DM Sans (texto)
+   REGRA  grupos de quatro usam as quatro listras, sempre na ordem laranja, amarelo, vermelho, verde */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ec,#121318);--card:light-dark(#fffdf8,#1b1d24);--ink:light-dark(#1b1d24,#fbf6ec);--mute:light-dark(#545661,#b4b1a8);
+--line:light-dark(#e3d9c6,#2c2f39);--edge:light-dark(#1b1d24,#41454f);--shadow:light-dark(#1b1d24,#000);
+--sand:light-dark(#f3ead8,#17181e);--chip:light-dark(#efe5d1,#262932);--link:light-dark(#b4440a,#ffb81c);
+--graf:#1b1d24;--cream:#fbf6ec;--o:#f26a1b;--y:#ffb81c;--r:#d93a26;--g:#2a9d8f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
-h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:24px}
-h3{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch","DM Sans",sans-serif;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0;font-weight:700}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:24px}
+h3{font-size:20px;font-weight:600}
 a{color:inherit}
 img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--o);outline-offset:3px}
 .wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-nav{position:sticky;top:0;z-index:5;background:var(--sea);color:#fff;border-bottom:1px solid rgb(255 255 255 / .12)}
-nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
-nav b{font-family:Sora,sans-serif;font-size:17px;margin-right:auto}
+.band{padding-block:clamp(40px,5vw,76px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.stripes{display:grid;grid-template-rows:repeat(4,7px)}
+.stripes i:nth-child(1){background:var(--o)}.stripes i:nth-child(2){background:var(--y)}.stripes i:nth-child(3){background:var(--r)}.stripes i:nth-child(4){background:var(--g)}
+.ico{width:30px;height:30px;flex:none}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--graf);color:var(--cream);border-bottom:1px solid rgb(255 255 255 / .1)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:10px max(5vw,16px)}
+nav .logo{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;font:700 19px "Chakra Petch",sans-serif;letter-spacing:-.01em}
 nav a{text-decoration:none;font-size:15px;opacity:.85;padding:6px 0}
-nav a:hover,nav a:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:4px}
-.hero{background:var(--sea);color:#fff;padding-bottom:0}
-.hgrid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.foto{border-radius:20px;max-height:340px;aspect-ratio:640/736;object-fit:cover;width:100%;box-shadow:12px 12px 0 var(--coral)}
-.hero h1{font-size:clamp(40px,6vw,68px);font-weight:800}
-.role{font-family:Sora,sans-serif;font-size:clamp(18px,2.2vw,24px);font-weight:500;color:#ffd2c5;margin:10px 0 16px}
-.hero p{max-width:62ch;margin:0 0 22px;color:#dce8f1;font-size:17px}
+nav a:hover,nav a:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--y)}
+nav .logo:hover{text-decoration:none}
+.navcta{background:var(--o);color:var(--graf);opacity:1!important;padding:8px 16px!important;border-radius:3px;font-weight:700}
+.navcta:hover{text-decoration:none!important;background:var(--y)}
+nav span{display:contents}
+/* hero */
+.hero{background:var(--graf);color:var(--cream);padding-bottom:0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(46px,7vw,84px);letter-spacing:-.02em}
+.role{font-family:"Chakra Petch",sans-serif;font-size:clamp(18px,2.2vw,24px);font-weight:600;color:var(--y);margin:10px 0 16px}
+.hero p{max-width:62ch;margin:0 0 24px;color:#ded8cb;font-size:17px}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid rgb(255 255 255 / .5);text-decoration:none;font-weight:600;font-size:15px;background:none;color:#fff;font-family:inherit;cursor:pointer}
-.btn.p{background:var(--coral);border-color:var(--coral)}
-.btn:hover,.btn:focus-visible{border-color:#fff;outline:none}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:3px;border:2px solid rgb(251 246 236 / .55);text-decoration:none;font-weight:700;font-size:15px;background:none;color:var(--cream);font-family:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.btn.p{background:var(--o);border-color:var(--o);color:var(--graf)}
+.btn:hover{border-color:var(--cream)}
+.btn.p:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--y)}
 .btn svg{width:18px;height:18px;flex:none}
-.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:20px;font-size:14px;color:#b9cfdf}
-/* carta da carreira */
-.chart{margin-top:clamp(32px,4vw,52px);background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:22px clamp(16px,3vw,32px) 26px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px;font-size:14px;color:#b4b1a8}
+.facts span::before{content:"";display:inline-block;width:7px;height:7px;background:var(--g);margin-right:8px;transform:rotate(45deg) translateY(-2px)}
+.mode{display:inline-flex;border:2px solid rgb(251 246 236 / .25);border-radius:4px;padding:3px;margin-bottom:20px;gap:3px}
+.mode button{min-height:38px;padding:6px 16px;border:0;border-radius:2px;background:none;color:#ded8cb;font:600 14px "DM Sans",sans-serif;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--cream);color:var(--graf)}
+/* carteirinha de sócio */
+.socio{margin:0;background:var(--cream);color:var(--graf);border-radius:6px;overflow:hidden;box-shadow:8px 8px 0 var(--o);transform:rotate(2deg);max-width:300px;justify-self:end;width:100%}
+.socio header{display:flex;justify-content:space-between;align-items:center;background:var(--o);padding:7px 14px;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.socio .sb{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:14px;align-items:center}
+.socio img{width:104px;height:104px;object-fit:cover;background:var(--y);border-radius:3px}
+.socio b{display:block;font:700 18px/1.1 "Chakra Petch",sans-serif}
+.socio small{display:block;font-size:13px;color:#545661;line-height:1.35;margin-top:4px}
+.socio .bc{margin:0 14px;height:30px;background:repeating-linear-gradient(90deg,#1b1d24 0 2px,transparent 2px 4px,#1b1d24 4px 5px,transparent 5px 8px,#1b1d24 8px 11px,transparent 11px 12px,#1b1d24 12px 13px,transparent 13px 16px)}
+.socio footer{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px;padding:8px 14px 12px;font-size:12px;color:#545661}
+.socio footer em{font:600 14px "Chakra Petch",sans-serif;font-style:normal;color:var(--graf);order:-1;width:100%}
+/* telas no hero */
+.shots{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;margin-top:clamp(36px,4vw,56px);align-items:end}
+.win{display:block;background:var(--cream);color:var(--graf);border-radius:4px 4px 0 0;overflow:hidden;text-decoration:none;transition:transform .25s}
+.win:hover,.win:focus-visible{transform:translateY(-6px)}
+.win img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.bar3{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#efe5d1;font:600 13px "Chakra Petch",sans-serif;color:#545661;white-space:nowrap;overflow:hidden}
+.bar3 i{width:9px;height:9px;background:#c9bfab;flex:none}.bar3 i:first-child{background:var(--r);border-radius:50%}
+.bar3 span{margin-left:8px;overflow:hidden;text-overflow:ellipsis}
+/* serviços, passos e tecnologias: as quatro listras */
+.q4>*:nth-child(4n+1){--c:var(--o)}.q4>*:nth-child(4n+2){--c:var(--y)}.q4>*:nth-child(4n+3){--c:var(--r)}.q4>*:nth-child(4n+4){--c:var(--g)}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.svc>div{background:var(--card);border:2px solid var(--edge);border-top:8px solid var(--c);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.svc svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:square;stroke-linejoin:miter}
+.svc p{margin:0;color:var(--mute);font-size:15px}
+.svc a{margin-top:auto;font-size:14px;font-weight:700;color:var(--link);text-underline-offset:3px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+.steps li{counter-increment:s;border-top:6px solid var(--c);padding-top:14px;display:grid;gap:6px;align-content:start}
+.steps li::before{content:"▶ " counter(s,decimal-leading-zero);font:700 15px "Chakra Petch",sans-serif;letter-spacing:.06em;color:var(--mute)}
+.steps b{font-family:"Chakra Petch",sans-serif;font-size:20px}
+.steps span{color:var(--mute);font-size:15px}
+.lead{max-width:75ch;font-size:17px;margin:0}
+.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}
+.sk>div{background:var(--card);border:2px solid var(--edge);border-left:8px solid var(--c);border-radius:4px;padding:20px}
+.sk h3{font-size:17px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--chip);border-radius:3px;padding:3px 10px;font-size:14px;font-weight:500}
+.chips .k{background:var(--ink);color:var(--bg)}
+/* projetos */
+.feat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);background:var(--graf);color:var(--cream);border-radius:4px;padding:clamp(20px,3vw,36px);padding-top:calc(clamp(20px,3vw,36px) + 28px);margin-bottom:24px;position:relative;overflow:hidden}
+.feat::before{content:"";position:absolute;left:0;right:0;top:0;height:28px;background:linear-gradient(var(--o) 0 25%,var(--y) 0 50%,var(--r) 0 75%,var(--g) 0)}
+.feat p,.feat li{color:#ded8cb}
+.feat ul{padding-left:20px;margin:12px 0}
+.feat li::marker{color:var(--y)}
+.feat .chips span{background:rgb(251 246 236 / .1)}
+.feat.alt{background:var(--card);color:var(--ink);border:2px solid var(--edge);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.feat.alt::before{height:0}
+.feat.alt{padding-top:clamp(20px,3vw,36px);box-shadow:8px 8px 0 var(--shadow)}
+.feat.alt p,.feat.alt li{color:var(--mute)}
+.feat.alt li::marker{color:var(--o)}
+.feat.alt .chips span{background:var(--chip)}
+.feat.alt .tag{color:var(--link)}
+.priv{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute);margin:0}
+.priv::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--r)}
+.kmfig{position:relative;min-height:240px;background:rgb(251 246 236 / .05);border:1px solid rgb(251 246 236 / .12);border-radius:4px}
+.kmfig svg{position:absolute;inset:0;width:100%;height:100%}
+.kmfig svg text{font:13px "DM Sans",sans-serif;fill:#cfc9bb}
+.tag{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--link);margin:0 0 8px}
+.feat .tag{color:var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+.pj{background:var(--card);border:2px solid var(--edge);border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,box-shadow .2s}
+.pj:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--shadow)}
+.cv{position:relative;display:block;margin:-20px -20px 6px;overflow:hidden;aspect-ratio:16/10;background:var(--chip);border-bottom:2px solid var(--edge)}
+.cv img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .35s ease}
+.cv span{position:absolute;right:12px;bottom:12px;background:var(--y);color:var(--graf);font-size:13px;font-weight:700;padding:6px 12px;border-radius:3px;opacity:0;transform:translateY(6px);transition:.25s}
+.cv:hover img,.cv:focus-visible img{transform:scale(1.04)}
+.cv:hover span,.cv:focus-visible span{opacity:1;transform:none}
+.pj h3 a{text-decoration:none}.pj h3 a:hover{text-decoration:underline}
+.fside{display:grid;gap:16px;align-content:start}
+.fside .cv{margin:0;border:0;border-radius:3px}
+.feat.alt .fside .cv{border:2px solid var(--edge)}
+@media(hover:none){.cv span{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cv img,.cv span,.pj,.win,.btn{transition:none}}
+.pj p{margin:0;color:var(--mute);font-size:15px}
+.pj .chips span{font-size:13px;padding:2px 9px}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:auto;padding-top:6px;font-size:14px;font-weight:700}
+.links a{color:var(--link);text-underline-offset:3px;min-height:28px}
+.feat .links a{color:var(--y)}
+/* trajetória */
+.chart{background:var(--card);color:var(--ink);border:2px solid var(--edge);border-radius:4px;padding:22px clamp(16px,3vw,32px) 26px;margin-top:28px}
 .chart .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;align-items:baseline;margin-bottom:14px}
-.chart h3{font-size:18px}
+.chart h3{font-size:19px}
 .chart small{color:var(--mute);font-size:14px}
 .tl{min-width:720px;position:relative}
 .lane{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;border-top:1px solid var(--line);min-height:62px}
-.lane>span{font-size:14px;font-weight:600;color:var(--mute)}
+.lane>span{font-size:14px;font-weight:700;color:var(--mute)}
 .track{position:relative;height:62px}
-.bar{position:absolute;top:14px;height:34px;border-radius:8px;padding:0 10px;display:flex;flex-direction:column;justify-content:center;font-size:13px;line-height:1.15;overflow:hidden;white-space:nowrap;color:#fff}
-.bar i{font-style:normal;opacity:.8;font-size:12px}
-.b-peo{background:#7a8fa3}.b-dat{background:var(--sea2)}.b-now{background:var(--coral)}
-.b-fut{background:repeating-linear-gradient(135deg,var(--sea2) 0 8px,color-mix(in srgb,var(--sea2) 75%,#fff) 8px 16px)}
-.dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--coral);border:2px solid var(--card)}
+.bar{position:absolute;top:14px;height:34px;border-radius:3px;padding:0 10px;display:flex;flex-direction:column;justify-content:center;font-size:13px;font-weight:500;line-height:1.15;overflow:hidden;white-space:nowrap;color:#1b1d24}
+.bar i{font-style:normal;opacity:.75;font-size:12px}
+.b-peo{background:var(--g)}.b-dat{background:var(--y)}.b-now{background:var(--o)}
+.b-fut{background:repeating-linear-gradient(135deg,var(--y) 0 8px,color-mix(in srgb,var(--y) 35%,var(--card)) 8px 16px)}
+.dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--r);border:2px solid var(--card);transform:rotate(45deg)}
 .axis{display:grid;grid-template-columns:96px minmax(0,1fr);border-top:1px solid var(--line)}
 .ticks{position:relative;height:26px;font-size:13px;color:var(--mute)}
 .ticks span{position:absolute;top:6px;transform:translateX(-50%)}
-.now{position:absolute;top:0;bottom:26px;width:2px;background:var(--coral)}
-.now em{position:absolute;top:-2px;left:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--coral);white-space:nowrap}
+.now{position:absolute;top:0;bottom:26px;width:2px;background:var(--ink)}
+.now em{position:absolute;top:-2px;left:6px;font-style:normal;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:12px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .scroll{overflow-x:auto}
-/* habilidades */
-.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}
-.sk>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.sk h3{font-size:16px;margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{background:var(--chip);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500}
-.chips .k{background:var(--sea2);color:#fff}
-/* projetos */
-.feat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);background:var(--sea);color:#fff;border-radius:20px;padding:clamp(20px,3vw,36px);margin-bottom:22px}
-.feat p,.feat li{color:#dce8f1}
-.feat ul{padding-left:20px;margin:12px 0}
-.feat .chips span{background:rgb(255 255 255 / .12)}
-.kmfig{position:relative;min-height:240px;background:rgb(255 255 255 / .06);border-radius:14px}
-.kmfig svg{position:absolute;inset:0;width:100%;height:100%}
-.kmfig svg text{font:13px Inter,sans-serif;fill:#cfe0ec}
-.tag{font-size:14px;color:var(--coral);font-weight:600;margin:0 0 6px}
-.feat .tag{color:#ffb39f}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
-.pj{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
-.cv{position:relative;display:block;margin:-20px -20px 6px;border-radius:15px 15px 0 0;overflow:hidden;aspect-ratio:16/10;background:var(--chip);border-bottom:1px solid var(--line)}
-.cv img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .35s ease}
-.cv span{position:absolute;right:12px;bottom:12px;background:var(--sea);color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;opacity:0;transform:translateY(6px);transition:.25s}
-.cv:hover img,.cv:focus-visible img{transform:scale(1.04)}
-.cv:hover span,.cv:focus-visible span{opacity:1;transform:none}
-.cv:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.pj h3 a{text-decoration:none}.pj h3 a:hover{text-decoration:underline}
-.fside{display:grid;gap:16px;align-content:start}
-.fside .cv{margin:0;border-radius:14px;border:0}
-@media(hover:none){.cv span{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.cv img,.cv span{transition:none}}
-.pj p{margin:0;color:var(--mute);font-size:15px}
-.pj .chips span{font-size:13px;padding:3px 10px}
-.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:auto;padding-top:6px;font-size:14px;font-weight:600}
-.links a{color:var(--sea2);text-underline-offset:3px;min-height:28px}
-:root[data-theme=dark] .links a{color:#8cc3e8}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .links a{color:#8cc3e8}}
-.feat .links a{color:#ffd2c5}
 /* experiência */
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,4vw,56px)}
-.job{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
-.job time{font-size:14px;color:var(--mute);white-space:nowrap;padding-top:3px}
-.job h3{font-size:18px}
-.job .org{color:var(--coral);font-weight:600;font-size:15px;margin:2px 0 6px}
+.job{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;padding:18px 0;border-top:2px solid var(--line)}
+.job time{font:600 14px "Chakra Petch",sans-serif;color:var(--mute);white-space:nowrap;padding-top:3px}
+.job h3{font-size:19px}
+.job .org{color:var(--link);font-weight:700;font-size:15px;margin:2px 0 6px}
 .job ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
-.edu{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px;border-top:0}
+.edu{background:var(--card);border:2px solid var(--edge);border-radius:4px;overflow:hidden;margin-bottom:16px}
 .edu p{margin:4px 0 0;color:var(--mute);font-size:15px}
 .eh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;min-height:84px}
-.eh span{font-size:13px;font-weight:600;color:#fff;background:rgb(255 255 255 / .16);border-radius:999px;padding:4px 12px;white-space:nowrap}
-.eb{padding:18px 20px 20px;border-left:4px solid var(--edc)}
-.est{--edc:#1fb5c5}.est .eh{background:#034168}.est .eh img{height:56px;width:auto}
-.asc{--edc:#f39200}.asc .eh{background:linear-gradient(120deg,#064dc9,#0569d9)}.asc .eh img{height:72px;width:auto;border-radius:6px}
-.prog{height:8px;border-radius:5px;background:var(--chip);margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#1fb5c5,#2b8fe0)}
+.eh span{font-size:13px;font-weight:700;color:#fff;background:rgb(255 255 255 / .16);border-radius:3px;padding:4px 12px;white-space:nowrap}
+.eb{padding:18px 20px 20px}
+.est .eh{background:#034168}.est .eh img{height:56px;width:auto}
+.asc .eh{background:linear-gradient(120deg,#064dc9,#0569d9)}.asc .eh img{height:72px;width:auto;border-radius:4px}
+.prog{height:10px;border-radius:2px;background:var(--chip);margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--g)}
 .lang{display:grid;grid-template-columns:90px minmax(0,1fr) 9.5em;gap:12px;align-items:center;padding:8px 0;font-size:15px}
-.meter{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--sea2);border-radius:6px}
+.meter{height:10px;background:var(--chip);border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--c,var(--o))}
 .lang em{text-align:right;font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
-footer{background:var(--sea);color:#fff}
+/* rodapé */
+footer.band{background:var(--graf);color:var(--cream)}
 footer .fg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
 footer h2{margin-bottom:10px}
-footer p{color:#dce8f1;margin:0}
+footer p{color:#ded8cb;margin:0}
 .ct{display:grid;gap:10px;font-size:16px}
 .ct a{text-decoration:none;display:flex;gap:10px;align-items:center;min-height:32px}
-.ct a:hover{text-decoration:underline}
-.ct svg{width:20px;height:20px;flex:none;color:#ffb39f}
-.copy{font-size:13px;color:#9fb9cc;margin-top:28px}
-.navcta{background:var(--coral);opacity:1!important;padding:8px 16px!important;border-radius:999px;font-weight:600}
-.shots{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;margin-top:clamp(32px,4vw,52px);align-items:end}
-.win{display:block;background:var(--card);border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 -6px 30px rgb(0 0 0 / .25);transition:transform .3s}
-.win:hover,.win:focus-visible{transform:translateY(-6px)}
-.win img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
-.bar3{display:flex;align-items:center;gap:6px;padding:9px 12px;background:light-dark(#e9edf1,#1a2c3b);font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden}
-.bar3 i{width:10px;height:10px;border-radius:50%;background:#c7cfd8;flex:none}.bar3 i:first-child{background:#ff6b5a}
-.bar3 span{margin-left:8px;overflow:hidden;text-overflow:ellipsis}
-.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
-.svc>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
-.svc svg{width:44px;height:44px;fill:none;stroke:var(--coral);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.svc p{margin:0;color:var(--mute);font-size:15px}
-.svc a{margin-top:auto;font-size:14px;font-weight:600;color:var(--sea2);text-underline-offset:3px}
-:root[data-theme=dark] .svc a{color:#8cc3e8}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
-.steps li{counter-increment:s;border-top:3px solid var(--sea2);padding-top:14px;display:grid;gap:6px}
-.steps li::before{content:counter(s);font:800 28px Sora,sans-serif;color:var(--coral)}
-.steps b{font-family:Sora,sans-serif;font-size:18px}
-.steps span{color:var(--mute);font-size:15px}
-.lead{max-width:75ch;font-size:17px;margin:0}
-.chart.about{border-radius:16px;border:1px solid var(--line);margin-top:28px}
-@media(max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.shots{grid-template-columns:1fr 1fr}.shots .win:nth-child(3){display:none}}
-@media(max-width:600px){.shots{grid-template-columns:1fr}.shots .win:nth-child(2){display:none}.steps{grid-template-columns:minmax(0,1fr)}}
-.mode{display:inline-flex;background:rgb(255 255 255 / .1);border-radius:999px;padding:4px;margin-bottom:18px;gap:4px}
-.mode button{min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:none;color:#dce8f1;font:600 14px Inter,sans-serif;cursor:pointer}
-.mode button[aria-pressed=true]{background:#fff;color:var(--sea)}
-.mode button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
-nav span{display:contents}
-body[data-m=clientes] .cvm,body[data-m=curriculo] .cli{display:none!important}
+.ct a:hover{text-decoration:underline;text-decoration-color:var(--y)}
+.ct svg{width:20px;height:20px;flex:none;color:var(--y)}
+.copy{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#a8a59c;margin-top:36px;padding-top:20px;border-top:1px solid rgb(251 246 236 / .12)}
+.copy span{display:flex;align-items:center;gap:10px}
+.copy em{font:600 15px "Chakra Petch",sans-serif;font-style:normal;color:var(--y)}
 main{display:flex;flex-direction:column}
+body[data-m=clientes] .cvm,body[data-m=curriculo] .cli{display:none!important}
 body[data-m=curriculo] #experiencia{order:1}body[data-m=curriculo] #projetos{order:2}body[data-m=curriculo] #sobre{order:3}
-body[data-m=curriculo] #experiencia{background:var(--bg)}
-@media(max-width:820px){.feat,.cols,footer .fg{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){nav{position:static}.hgrid{grid-template-columns:minmax(0,1fr)}.foto{max-width:220px}nav a{font-size:14px}nav b{width:100%}.job{grid-template-columns:minmax(0,1fr);gap:4px}.chart{border-radius:16px 16px 0 0}}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.shots{grid-template-columns:1fr 1fr}.shots .win:nth-child(3){display:none}.hgrid{grid-template-columns:minmax(0,1fr) minmax(0,250px)}}
+@media(max-width:820px){.feat,.feat.alt,.cols,footer .fg{grid-template-columns:minmax(0,1fr)}.feat.alt .fside{order:-1}}
+@media(max-width:640px){nav{position:static}nav .logo{width:100%}nav a{font-size:14px}.hgrid{grid-template-columns:minmax(0,1fr)}.socio{justify-self:start;max-width:290px;transform:rotate(-1.5deg);margin-left:4px}.shots{grid-template-columns:1fr}.shots .win:nth-child(2){display:none}.steps{grid-template-columns:minmax(0,1fr)}.job{grid-template-columns:minmax(0,1fr);gap:4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>Luiz Sarmento</b><span class="cli"><a href="#servicos">Serviços</a><a href="#projetos">Projetos</a><a href="#processo">Como trabalho</a><a href="#sobre">Sobre</a><a class="navcta" href="#contato">Pedir orçamento</a></span><span class="cvm"><a href="#experiencia">Experiência</a><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a class="navcta" href="curriculo-luiz-sarmento.pdf">Currículo em PDF</a></span></div></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cb" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" fill="#1b1d24"/><rect x="15" y="15" width="30" height="30" fill="#f26a1b" transform="rotate(45 30 30)"/><rect x="55" y="15" width="30" height="30" fill="#fbf6ec" transform="rotate(45 70 30)"/><rect x="15" y="55" width="30" height="30" fill="#fbf6ec" transform="rotate(45 30 70)"/><rect x="55" y="55" width="30" height="30" fill="#2a9d8f" transform="rotate(45 70 70)"/><rect x="45" y="45" width="10" height="10" fill="#ffb81c"/></symbol>
+<symbol id="cbn" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" fill="#fbf6ec"/><rect x="15" y="15" width="30" height="30" fill="#f26a1b" transform="rotate(45 30 30)"/><rect x="55" y="15" width="30" height="30" fill="#1b1d24" transform="rotate(45 70 30)"/><rect x="15" y="55" width="30" height="30" fill="#1b1d24" transform="rotate(45 30 70)"/><rect x="55" y="55" width="30" height="30" fill="#2a9d8f" transform="rotate(45 70 70)"/><rect x="45" y="45" width="10" height="10" fill="#ffb81c"/></symbol>
+</defs></svg>
+<nav><div class="wrap"><a class="logo" href="#inicio" aria-label="luiz sarmento, início"><svg class="ico" aria-hidden="true"><use href="#cbn"/></svg>luiz sarmento</a><span class="cli"><a href="#servicos">Serviços</a><a href="#projetos">Projetos</a><a href="#processo">Como trabalho</a><a href="#sobre">Sobre</a><a class="navcta" href="#contato">Pedir orçamento</a></span><span class="cvm"><a href="#experiencia">Experiência</a><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a class="navcta" href="curriculo-luiz-sarmento.pdf">Currículo em PDF</a></span></div></nav>
 
 <header class="band hero" id="inicio">
 <div class="wrap">
 <div class="hgrid">
-<img class="foto" src="foto.jpg" alt="Luiz Sarmento sorrindo, de óculos, camisa branca e blazer cinza" width="640" height="736">
 <div>
 <div class="mode" role="group" aria-label="Escolha a versão da página"><button type="button" data-m="clientes">Para clientes</button><button type="button" data-m="curriculo">Para recrutadores</button></div>
-<h1>Luiz Sarmento</h1>
+<h1>luiz sarmento</h1>
 <div class="role cli">Sites, sistemas web e automações sob medida</div><div class="role cvm">Analista de Soluções Digitais · Desenvolvimento web e dados</div>
 <p class="cli">Crio sites, landing pages e sistemas com login e banco de dados para clínicas, cursos, instituições e pequenos negócios, do primeiro rascunho até a publicação. Já entreguei prontuário eletrônico, plataforma de matrículas, votação online e ferramentas internas que hoje rodam no dia a dia de quem usa.</p>
 <p class="cvm">Analista de Gestão Estratégica e Soluções Digitais no COREN-PE e estudante de Ciência da Computação. Desenvolvo sistemas web com banco de dados, páginas e automações que agilizam processos, com base em SQL, PostgreSQL, Python e n8n. Trago também experiência de atendimento, ensino e gestão de um negócio próprio.</p>
@@ -192,22 +232,29 @@ body[data-m=curriculo] #experiencia{background:var(--bg)}
 </div>
 <div class="facts"><span>Recife, PE</span><span>Atendimento em português, inglês e espanhol</span><span>Analista de Soluções Digitais no COREN-PE</span></div>
 </div>
+<figure class="socio" aria-label="Carteirinha de sócio">
+<header><span>Sócio</span><span>nº 0001</span></header>
+<div class="sb"><img src="foto.webp" alt="Luiz Sarmento sorrindo, de óculos e camiseta clara" width="600" height="600"><div><b>luiz sarmento</b><small>Sites, landing pages e sistemas web</small><small>Recife · PE</small></div></div>
+<div class="bc" aria-hidden="true"></div>
+<footer><span>Validade: indeterminada</span><em>Seja gentil, faça backup.</em></footer>
+</figure>
 </div>
 
 <div class="shots" aria-label="Telas de projetos entregues">
 <a class="win" href="https://www.lumecicatrizacao.com.br"><div class="bar3"><i></i><i></i><i></i><span>lumecicatrizacao.com.br</span></div><img src="capas/lume.jpg" alt="Site da Lume Cicatrização" width="960" height="600"></a>
 <a class="win" href="https://luizsarmentopereira.github.io/neuromodulacao/"><div class="bar3"><i></i><i></i><i></i><span>Formação em Neuromodulação</span></div><img src="capas/neuromodulacao.jpg" alt="Landing page da Formação em Neuromodulação" width="960" height="600"></a>
-<a class="win" href="https://luizsarmentopereira.github.io/atlas-operacional/"><div class="bar3"><i></i><i></i><i></i><span>Atlas Operacional</span></div><img src="capas/atlas.jpg" alt="Painel do Atlas Operacional de Hemopes" width="960" height="600"></a>
+<a class="win" href="#p-ide"><div class="bar3"><i></i><i></i><i></i><span>Gestão Acadêmica · Faculdade IDE</span></div><img src="capas/ide-dashboard.jpg" alt="Painel executivo do sistema de gestão acadêmica da Faculdade IDE" width="960" height="600"></a>
 </div>
 </div>
 </div>
 </header>
+<div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <main id="main">
 <section class="band cli" id="servicos">
 <div class="wrap">
 <h2>O que posso fazer pelo seu projeto</h2>
-<div class="svc">
+<div class="svc q4">
 <div><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="30" rx="4"/><path d="M4 16h40M12 24h14M12 30h22"/></svg><h3>Sites e landing pages</h3><p>Páginas rápidas, responsivas e fáceis de achar no Google, com formulário que leva o contato direto para o seu WhatsApp ou e-mail.</p><a href="#p-neuromodulacao">Exemplo: Formação em Neuromodulação</a></div>
 <div><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="11" rx="16" ry="5"/><path d="M8 11v26c0 3 7 5 16 5s16-2 16-5V11M8 24c0 3 7 5 16 5s16-2 16-5"/></svg><h3>Sistemas web com login</h3><p>Área do cliente, painel administrativo, cadastros, agendamentos e prontuários, com banco de dados seguro e acesso por perfil.</p><a href="#p-lume">Exemplo: Lume Cicatrização</a></div>
 <div><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="11" cy="24" r="6"/><circle cx="37" cy="11" r="6"/><circle cx="37" cy="37" r="6"/><path d="M17 22l14-8M17 26l14 8"/></svg><h3>Automação de processos</h3><p>Tarefas repetitivas resolvidas com n8n e integrações: avisos, planilhas, e-mails e fluxos que antes eram feitos à mão.</p><a href="#p-assinatura-email">Exemplo: gerador de assinaturas</a></div>
@@ -221,7 +268,7 @@ body[data-m=curriculo] #experiencia{background:var(--bg)}
 <div class="wrap">
 <h2>Projetos entregues</h2>
 
-<article class="feat" id="p-lume" style="margin-bottom:22px">
+<article class="feat" id="p-lume">
 <div>
 <p class="tag">Destaque · sistema completo para clínica</p>
 <h3 style="font-size:clamp(24px,3vw,32px)">Lume Cicatrização</h3>
@@ -238,6 +285,22 @@ body[data-m=curriculo] #experiencia{background:var(--bg)}
 <figure class="kmfig" style="margin:0" aria-label="Ilustração de curvas de Kaplan-Meier: proporção de feridas ainda abertas ao longo das semanas"><svg id="km"></svg></figure></div>
 </article>
 
+<article class="feat alt" id="p-ide">
+<div class="fside"><figure class="cv" style="margin:0"><img src="capas/ide-dashboard.jpg" alt="Painel executivo com faróis de prazo, orçamento por curso e fila de alertas" width="960" height="600" loading="lazy"></figure>
+<figure class="cv" style="margin:0"><img src="capas/ide-cronograma.jpg" alt="Cronograma de módulos presenciais e EAD em formato de calendário" width="960" height="600" loading="lazy"></figure></div>
+<div style="display:flex;flex-direction:column">
+<p class="tag">Destaque · gestão acadêmica</p>
+<h3 style="font-size:clamp(24px,3vw,32px)">Sistema de Gestão Acadêmica · Faculdade IDE</h3>
+<p>Sistema web para a pós-graduação em saúde da Faculdade IDE: cronograma de módulos presenciais e EAD, controle dos documentos de cada docente antes da aula, alertas automáticos de prazo e acompanhamento do orçamento de cada curso, em várias unidades.</p>
+<ul>
+<li>Painel executivo com faróis de prazo (D-90, D-60, D-30 e D-20) e alertas por WhatsApp e e-mail com registro em log.</li>
+<li>Teto orçamentário por curso, solicitação de insumos para aulas práticas e repasse às coordenações.</li>
+<li>Login com perfis de acesso, cadastro de unidades, docentes e alunos e mapa de conexões entre cursos e professores.</li>
+</ul>
+<div class="chips"><span>JavaScript</span><span>Supabase</span><span>PostgreSQL</span><span>HTML/CSS</span></div>
+<p class="priv" style="padding-top:16px">Sistema interno · telas com dados fictícios</p>
+</div>
+</article>
 
 <div class="grid" id="pjs"></div>
 </div>
@@ -245,8 +308,8 @@ body[data-m=curriculo] #experiencia{background:var(--bg)}
 
 <section class="band cli" id="processo">
 <div class="wrap">
-<h2>Como trabalho</h2>
-<ol class="steps">
+<h2>Como trabalho: do rascunho ao sistema no ar</h2>
+<ol class="steps q4">
 <li><b>Conversa</b><span>Entendo o seu negócio, o público e o que a página ou o sistema precisa resolver.</span></li>
 <li><b>Proposta</b><span>Envio escopo, prazo e valor por escrito, sem surpresas no meio do caminho.</span></li>
 <li><b>Desenvolvimento</b><span>Você acompanha prévias reais e pede ajustes antes de qualquer coisa ir ao ar.</span></li>
@@ -259,13 +322,13 @@ body[data-m=curriculo] #experiencia{background:var(--bg)}
 <div class="wrap">
 <h2>Sobre mim</h2>
 <p class="lead">Sou estudante de Ciência da Computação e trabalho como Analista de Gestão Estratégica e Soluções Digitais no COREN-PE, onde desenvolvo ferramentas e páginas que agilizam a rotina da Assessoria de Planejamento e Qualidade. Antes da tecnologia, fui empreendedor, professor de idiomas e consultor de intercâmbio: sei o que é atender cliente e cuidar de um negócio, e isso entra em cada projeto que faço.</p>
-<div class="chart about">
+<div class="chart">
 <div class="top"><h3>A trajetória em escala de tempo</h3><small>de pessoas e idiomas para dados e tecnologia</small></div>
 <div class="scroll"><div class="tl" id="tl"></div></div>
-<div class="legend"><span><i style="background:#7a8fa3"></i>Atendimento, ensino e negócios</span><span><i style="background:var(--sea2)"></i>Tecnologia e dados</span><span><i style="background:var(--coral)"></i>Agora</span><span><i style="background:var(--coral);border-radius:50%"></i>Projeto publicado no GitHub</span></div>
+<div class="legend"><span><i style="background:var(--g)"></i>Atendimento, ensino e negócios</span><span><i style="background:var(--y)"></i>Tecnologia e dados</span><span><i style="background:var(--o)"></i>Agora</span><span><i style="background:var(--r);transform:rotate(45deg) scale(.8)"></i>Projeto publicado no GitHub</span></div>
 <div id="habilidades" style="margin-top:44px">
 <h2>Tecnologias que uso</h2>
-<div class="sk">
+<div class="sk q4">
 <div><h3>Dados e bancos de dados</h3><div class="chips"><span class="k">SQL</span><span class="k">PostgreSQL</span><span>Supabase</span><span>MySQL · phpMyAdmin</span><span>Excel</span><span>R (survival, ggplot2)</span></div></div>
 <div><h3>Linguagens</h3><div class="chips"><span class="k">Python</span><span>JavaScript</span><span>TypeScript</span><span>PHP</span><span>HTML5</span><span>CSS3</span></div></div>
 <div><h3>Automação e ferramentas</h3><div class="chips"><span class="k">n8n</span><span>Git</span><span>GitHub</span><span>Next.js</span><span>Pygame</span></div></div>
@@ -296,6 +359,7 @@ body[data-m=curriculo] #experiencia{background:var(--bg)}
 </section>
 
 </main>
+<div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <footer class="band" id="contato">
 <div class="wrap">
 <div class="fg">
@@ -308,7 +372,7 @@ body[data-m=curriculo] #experiencia{background:var(--bg)}
 <a href="https://github.com/luizsarmentopereira"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>github.com/luizsarmentopereira</a>
 </div>
 </div>
-<p class="copy">© 2026 Luiz Sarmento · Recife, Pernambuco</p>
+<div class="copy"><span><svg class="ico" style="width:26px;height:26px" aria-hidden="true"><use href="#cbn"/></svg>© 2026 luiz sarmento · Recife, Pernambuco</span><em>Seja gentil, faça backup.</em></div>
 </div>
 </footer>
 
@@ -347,7 +411,7 @@ const grid=document.getElementById('pjs');
 const render=f=>{grid.innerHTML=P.filter(p=>f==='todos'||p[0]===f).map(p=>{const u=p[5]||gh+p[4];return `<article class="pj" id="p-${p[4]}"><a class="cv" href="${u}" aria-label="Abrir ${p[1]}"><img src="capas/${p[6]}.jpg" alt="Prévia de ${p[1]}" loading="lazy" width="960" height="600"><span>${p[5]?'Abrir projeto':'Ver no GitHub'}</span></a><h3><a href="${u}">${p[1]}</a></h3><p>${p[2]}</p><div class="chips">${p[3].map(t=>`<span>${t}</span>`).join('')}</div><div class="links">${p[5]?`<a href="${p[5]}">Ver no ar</a>`:''}<a href="${gh+p[4]}">Código</a></div></article>`}).join('')};
 render('todos');
 
-document.getElementById('langs').innerHTML=[['Português',100,'Nativo'],['Inglês',90,'Fluente · EF SET'],['Alemão',55,'Intermediário B1'],['Espanhol',50,'Intermediário']].map(l=>`<div class="lang"><span>${l[0]}</span><div class="meter"><i style="width:${l[1]}%"></i></div><em>${l[2]}</em></div>`).join('');
+document.getElementById('langs').innerHTML=[['Português',100,'Nativo'],['Inglês',90,'Fluente · EF SET'],['Alemão',55,'Intermediário B1'],['Espanhol',50,'Intermediário']].map((l,i)=>`<div class="lang"><span>${l[0]}</span><div class="meter"><i style="width:${l[1]}%;--c:var(--${'oyrg'[i]})"></i></div><em>${l[2]}</em></div>`).join('');
 
 const cp=document.getElementById('cp');
 cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('luizsarmentopereira@gmail.com');cp.textContent='E-mail copiado'}catch(e){cp.textContent='luizsarmentopereira@gmail.com'}setTimeout(()=>cp.textContent='Copiar e-mail',2500)});
@@ -357,12 +421,12 @@ const curve=(k,seed)=>{let S=1,t=0,pts=[[0,1]],r=seed;while(t<24){r=r*16807%2147
 const A=curve(.085,7),B=curve(.045,11);
 const draw=()=>{const W=s.clientWidth,H=s.clientHeight,ml=44,mr=W<420?16:110,mt=20,mb=40;const x=t=>ml+t/24*(W-ml-mr),y=v=>mt+(1-v)*(H-mt-mb);
 const step=pts=>'M'+pts.map((p,i)=>i?`H${x(p[0]).toFixed(1)}V${y(p[1]).toFixed(1)}`:`${x(0)},${y(1)}`).join('');
-let g='';[0,.5,1].forEach(v=>g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="rgb(255 255 255 / .15)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`);
+let g='';[0,.5,1].forEach(v=>g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="rgb(251 246 236 / .15)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`);
 [0,6,12,18,24].forEach(t=>g+=`<text x="${x(t)}" y="${H-mb+20}" text-anchor="middle">${t}</text>`);
 g+=`<text x="${(ml+W-mr)/2}" y="${H-4}" text-anchor="middle">semanas de tratamento</text>`;
-g+=`<path d="${step(B)}" fill="none" stroke="#9fc3dc" stroke-width="2.5"/><path d="${step(A)}" fill="none" stroke="#ff7a5a" stroke-width="3"/>`;
-if(W>=420){g+=`<text x="${W-mr+8}" y="${y(A.at(-1)[1])+4}" fill="#ffb39f">Ferida tipo A</text><text x="${W-mr+8}" y="${y(B.at(-1)[1])+4}">Ferida tipo B</text>`}
-g+=`<text x="${W-mr}" y="${mt+14}" text-anchor="end" fill="#fff" style="font-weight:600">Feridas abertas · dados fictícios</text>`;
+g+=`<path d="${step(B)}" fill="none" stroke="#3fb8a8" stroke-width="2.5"/><path d="${step(A)}" fill="none" stroke="#f26a1b" stroke-width="3"/>`;
+if(W>=420){g+=`<text x="${W-mr+8}" y="${y(A.at(-1)[1])+4}" fill="#ff9a5c">Ferida tipo A</text><text x="${W-mr+8}" y="${y(B.at(-1)[1])+4}" fill="#5fd0c0">Ferida tipo B</text>`}
+g+=`<text x="${W-mr}" y="${mt+14}" text-anchor="end" fill="#fbf6ec" style="font-weight:700">Feridas abertas · dados fictícios</text>`;
 s.innerHTML=g};
 const ro=new ResizeObserver(draw);ro.observe(s);
 }
