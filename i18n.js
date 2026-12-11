@@ -1,5 +1,7 @@
 /* Traduções do site. Chave = texto em português; valores = [inglês, espanhol, alemão]. */
 window.I18N={
+"Ativar modo escuro":["Switch to dark mode","Activar modo oscuro","Dunkelmodus aktivieren"],
+"Ativar modo claro":["Switch to light mode","Activar modo claro","Hellmodus aktivieren"],
 "Serviços": [
 "Services",
 "Servicios",
