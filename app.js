@@ -58,7 +58,18 @@ const curTheme=()=>document.documentElement.dataset.theme||(mq.matches?'dark':'l
 const paintTheme=()=>{const d=curTheme()==='dark';thm.querySelector('.i-sun').hidden=!d;thm.querySelector('.i-moon').hidden=d;const lb=t(d?'Ativar modo claro':'Ativar modo escuro');thm.setAttribute('aria-label',lb);thm.title=lb};
 thm.addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('ls-theme',n)}catch(e){}paintTheme()});
 mq.addEventListener&&mq.addEventListener('change',paintTheme);
-const setLang=(l,save)=>{lang=l;paintTheme();drawTL();render('todos');drawLangs();cp.textContent=t('Copiar e-mail');drawKM();applyStatic();
+// vídeo do mapa do LumiHub: toca só quando está na tela, respeita "reduzir movimento" e tem botão de pausa
+let paintVid=()=>{};
+{const mv=document.querySelector('.mv'),vb=document.querySelector('.vbtn');
+if(mv&&vb){const rm=matchMedia('(prefers-reduced-motion: reduce)');let choice=null,seen=false;
+paintVid=()=>{const on=!mv.paused;vb.querySelector('.i-play').toggleAttribute('hidden',on);vb.querySelector('.i-pause').toggleAttribute('hidden',!on);const lb=t(on?'Pausar animação':'Reproduzir animação');vb.setAttribute('aria-label',lb);vb.title=lb};
+const go=()=>{const p=mv.play();if(p&&p.catch)p.catch(()=>{})};
+const want=()=>seen&&(choice==='play'||(choice===null&&!rm.matches));
+mv.addEventListener('play',paintVid);mv.addEventListener('pause',paintVid);
+vb.addEventListener('click',()=>{if(mv.paused){choice='play';go()}else{choice='pause';mv.pause()}});
+if('IntersectionObserver' in window){new IntersectionObserver(es=>{seen=es[0].isIntersecting;want()?go():mv.pause()},{threshold:.25}).observe(mv)}
+else{seen=true;if(want())go()}}}
+const setLang=(l,save)=>{lang=l;paintTheme();paintVid();drawTL();render('todos');drawLangs();cp.textContent=t('Copiar e-mail');drawKM();applyStatic();
  document.querySelectorAll('.lsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  if(save){try{localStorage.setItem('ls-lang',l);const u=new URL(location.href);l==='pt'?u.searchParams.delete('lang'):u.searchParams.set('lang',l);history.replaceState(null,'',u)}catch(e){}}};
 document.querySelectorAll('.lsw button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l,true)));

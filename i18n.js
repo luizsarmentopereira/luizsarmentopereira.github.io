@@ -1,5 +1,25 @@
 /* Traduções do site. Chave = texto em português; valores = [inglês, espanhol, alemão]. */
 window.I18N={
+"Pausar animação": [
+"Pause animation",
+"Pausar animación",
+"Animation pausieren"
+],
+"Reproduzir animação": [
+"Play animation",
+"Reproducir animación",
+"Animation abspielen"
+],
+"Abrir o LumiHub ↗": [
+"Open LumiHub ↗",
+"Abrir LumiHub ↗",
+"LumiHub öffnen ↗"
+],
+"Demonstração do mapa de conexões do LumiHub: destaque por gestor e por objetivo, lentes de análise, cor por situação do vínculo e busca": [
+"Demo of the LumiHub connection map: highlighting by manager and by objective, analysis lenses, coloring by link status and search",
+"Demostración del mapa de conexiones de LumiHub: resaltado por gestor y por objetivo, lentes de análisis, color por estado del vínculo y búsqueda",
+"Demo der LumiHub-Verbindungskarte: Hervorhebung nach Führungskraft und Ziel, Analyse-Linsen, Farbe nach Status der Verbindung und Suche"
+],
 "Ativar modo escuro": [
 "Switch to dark mode",
 "Activar modo oscuro",

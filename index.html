@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; manifest-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>luiz sarmento · sites e sistemas web</title>
@@ -134,8 +134,15 @@ nav span{display:contents}
 .feat.alt .chips span{background:var(--chip)}
 .feat.alt .tag{color:var(--link)}
 .feat.wide{grid-template-columns:minmax(0,1fr)}
-.feat.wide .cv.big{margin:0;border:2px solid var(--edge);border-radius:3px;aspect-ratio:1600/951;background:#f8fafc}
-.feat.wide .cv.big img{object-position:center}
+.vmap{position:relative;border:2px solid var(--edge);border-radius:3px;overflow:hidden;background:#f1f5f9;aspect-ratio:1260/962}
+.mv{display:block;width:100%;height:100%;object-fit:cover}
+.vbtn,.vgo{position:absolute;bottom:14px;display:inline-flex;align-items:center;gap:8px;min-height:40px;border:2.5px solid var(--graf);border-radius:3px;box-shadow:4px 4px 0 var(--graf);font:700 14px "Chakra Petch",sans-serif;letter-spacing:.02em;color:var(--graf);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.vbtn{left:14px;width:44px;justify-content:center;padding:0;background:var(--y)}
+.vgo{right:14px;padding:6px 14px;background:var(--o);text-decoration:none}
+.vbtn:hover,.vgo:hover,.vbtn:focus-visible,.vgo:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--graf)}
+.vbtn [hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.vbtn,.vgo{transition:none}}
+@media(max-width:640px){.vbtn,.vgo{bottom:7px;min-height:30px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 var(--graf)}.vbtn{left:7px;width:32px}.vbtn svg{width:11px;height:11px}.vgo{right:7px;padding:2px 8px}}
 .wcols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
 .wside{display:grid;gap:14px;align-content:start}
 .wside .cv{margin:0;border:2px solid var(--edge);border-radius:3px}
@@ -312,7 +319,7 @@ body[data-m=curriculo] #experiencia{order:1}body[data-m=curriculo] #projetos{ord
 <h2>Projetos entregues</h2>
 
 <article class="feat alt wide" id="p-lumihub">
-<a class="cv big" href="https://asplaq-commits.github.io/lumihub/" target="_blank" rel="noopener" aria-label="Abrir o LumiHub"><img src="capas/lumihub-mapa-grande.jpg" alt="Mapa de conexões do LumiHub com um gestor em destaque e as linhas até os objetivos estratégicos em que atua" width="1600" height="951"><span>Abrir projeto</span></a>
+<div class="vmap"><video class="mv" muted loop playsinline preload="none" poster="capas/lumihub-mapa-poster.jpg" width="1260" height="962" aria-label="Demonstração do mapa de conexões do LumiHub: destaque por gestor e por objetivo, lentes de análise, cor por situação do vínculo e busca"><source src="capas/lumihub-mapa.mp4" type="video/mp4"><source src="capas/lumihub-mapa.webm" type="video/webm"></video><button type="button" class="vbtn" data-dyn aria-label="Reproduzir animação"><svg class="i-play" viewBox="0 0 8 8" width="14" height="14" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="0" width="2" height="8"/><rect x="3" y="1" width="2" height="6"/><rect x="5" y="2" width="2" height="4"/><rect x="7" y="3" width="1" height="2"/></svg><svg class="i-pause" viewBox="0 0 8 8" width="14" height="14" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" hidden><rect x="1" y="0" width="2" height="8"/><rect x="5" y="0" width="2" height="8"/></svg></button><a class="vgo" href="https://asplaq-commits.github.io/lumihub/" target="_blank" rel="noopener">Abrir o LumiHub ↗</a></div>
 <div class="wcols">
 <div>
 <p class="tag">Destaque · inteligência estratégica</p>
