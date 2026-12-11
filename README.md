@@ -14,6 +14,7 @@ As telas do Sistema de Gestão Acadêmica (Faculdade IDE) em `capas/ide-*.jpg` u
 ## Estrutura
 
 - `index.html` — a página
+- `i18n.js` — traduções em inglês, espanhol e alemão (chave = texto em português). Ao mudar um texto no `index.html`, atualize a mesma chave aqui. Link direto por idioma: `?lang=en`, `?lang=es`, `?lang=de`
 - `foto.webp` — foto recortada, fundo transparente (o amarelo vem do CSS)
 - `marca/` — favicons da marca Cobogó
 - `capas/` — prévias dos projetos
