@@ -19,4 +19,10 @@ As telas do Sistema de Gestão Acadêmica (Faculdade IDE) em `capas/ide-*.jpg` u
 - `marca/` — favicons da marca Cobogó
 - `capas/` — prévias dos projetos
 - `logos/` — logos das instituições de ensino
-- `curriculo-luiz-sarmento.pdf` — currículo em uma página
+- `curriculo-luiz-sarmento.pdf` — currículo em uma página (português); traduções em `cv-luiz-sarmento-en.pdf`, `cv-luiz-sarmento-es.pdf` e `lebenslauf-luiz-sarmento-de.pdf`
+- `app.js` — comportamento da página; `inicio.js` — tema salvo antes de a página aparecer
+- `fontes/` — Chakra Petch e DM Sans hospedadas no próprio site (nenhuma chamada ao Google)
+
+## Segurança
+
+A página tem uma Content Security Policy (meta no `<head>`) que só aceita scripts, estilos, fontes e imagens do próprio site. Não coloque `<script>` direto no HTML nem carregue arquivos de outros domínios: o navegador vai bloquear. Para algo novo, crie um `.js` na pasta e ajuste a política se precisar.

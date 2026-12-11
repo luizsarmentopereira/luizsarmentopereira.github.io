@@ -1,7 +1,15 @@
 /* Traduções do site. Chave = texto em português; valores = [inglês, espanhol, alemão]. */
 window.I18N={
-"Ativar modo escuro":["Switch to dark mode","Activar modo oscuro","Dunkelmodus aktivieren"],
-"Ativar modo claro":["Switch to light mode","Activar modo claro","Hellmodus aktivieren"],
+"Ativar modo escuro": [
+"Switch to dark mode",
+"Activar modo oscuro",
+"Dunkelmodus aktivieren"
+],
+"Ativar modo claro": [
+"Switch to light mode",
+"Activar modo claro",
+"Hellmodus aktivieren"
+],
 "Serviços": [
 "Services",
 "Servicios",
@@ -33,9 +41,9 @@ window.I18N={
 "Erfahrung"
 ],
 "Currículo em PDF": [
-"CV (PDF, Portuguese)",
-"CV (PDF, en portugués)",
-"Lebenslauf (PDF, Portugiesisch)"
+"CV (PDF)",
+"CV (PDF)",
+"Lebenslauf (PDF)"
 ],
 "Para clientes": [
 "For clients",
@@ -73,9 +81,9 @@ window.I18N={
 "Angebot per WhatsApp anfragen"
 ],
 "Baixar currículo em PDF": [
-"Download CV (PDF, Portuguese)",
-"Descargar CV (PDF, en portugués)",
-"Lebenslauf herunterladen (PDF, Portugiesisch)"
+"Download CV (PDF)",
+"Descargar CV (PDF)",
+"Lebenslauf herunterladen (PDF)"
 ],
 "Ver projetos": [
 "See projects",
@@ -693,9 +701,9 @@ window.I18N={
 "Sollen wir sprechen?"
 ],
 "Estou aberto a oportunidades em desenvolvimento web, soluções digitais e análise de dados. O currículo completo está em PDF, e respondo rápido por e-mail ou WhatsApp.": [
-"I'm open to opportunities in web development, digital solutions and data analysis. My full CV is available as a PDF (in Portuguese), and I reply quickly by email or WhatsApp.",
-"Estoy abierto a oportunidades en desarrollo web, soluciones digitales y análisis de datos. El CV completo está en PDF (en portugués) y respondo rápido por correo o WhatsApp.",
-"Ich bin offen für Stellen in Webentwicklung, digitalen Lösungen und Datenanalyse. Der vollständige Lebenslauf liegt als PDF (auf Portugiesisch) vor, und ich antworte schnell per E-Mail oder WhatsApp."
+"I'm open to opportunities in web development, digital solutions and data analysis. My full CV is available as a PDF, and I reply quickly by email or WhatsApp.",
+"Estoy abierto a oportunidades en desarrollo web, soluciones digitales y análisis de datos. El CV completo está en PDF y respondo rápido por correo o WhatsApp.",
+"Ich bin offen für Stellen in Webentwicklung, digitalen Lösungen und Datenanalyse. Der vollständige Lebenslauf liegt als PDF vor, und ich antworte schnell per E-Mail oder WhatsApp."
 ],
 "Tem um projeto em mente?": [
 "Have a project in mind?",
