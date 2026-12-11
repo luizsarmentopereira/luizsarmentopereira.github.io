@@ -829,5 +829,70 @@ window.I18N={
 "Hi Luiz! I saw your portfolio and would like to talk about a project.",
 "¡Hola, Luiz! Vi tu portafolio y quiero hablar sobre un proyecto.",
 "Hallo Luiz! Ich habe Ihr Portfolio gesehen und möchte über ein Projekt sprechen."
+],
+"LumiHub · Mapa de conexões": [
+"LumiHub · Connection map",
+"LumiHub · Mapa de conexiones",
+"LumiHub · Verbindungskarte"
+],
+"Mapa de conexões entre gestores e objetivos estratégicos do LumiHub": [
+"LumiHub connection map between managers and strategic goals",
+"Mapa de conexiones entre gestores y objetivos estratégicos de LumiHub",
+"LumiHub-Verbindungskarte zwischen Führungskräften und strategischen Zielen"
+],
+"Abrir o LumiHub": [
+"Open LumiHub",
+"Abrir LumiHub",
+"LumiHub öffnen"
+],
+"Mapa de conexões do LumiHub com um gestor em destaque e as linhas até os objetivos estratégicos em que atua": [
+"LumiHub connection map with one manager highlighted and the lines to the strategic goals they work on",
+"Mapa de conexiones de LumiHub con un gestor destacado y las líneas hacia los objetivos estratégicos en los que actúa",
+"LumiHub-Verbindungskarte mit einer hervorgehobenen Führungskraft und den Linien zu ihren strategischen Zielen"
+],
+"Destaque · inteligência estratégica": [
+"Featured · strategic intelligence",
+"Destacado · inteligencia estratégica",
+"Highlight · strategische Intelligenz"
+],
+"LumiHub · Painel do PPA 2025/2027 do COREN-PE": [
+"LumiHub · COREN-PE 2025/2027 Multi-Year Plan dashboard",
+"LumiHub · Panel del PPA 2025/2027 del COREN-PE",
+"LumiHub · Dashboard des Mehrjahresplans 2025/2027 des COREN-PE"
+],
+"Painel do Planejamento Plurianual do COREN-PE, feito para a Assessoria de Planejamento e Qualidade (ASPLAQ): acompanha 102 iniciativas de 42 gestores ligadas a 7 objetivos estratégicos, com dados sincronizados em tempo real.": [
+"Dashboard for COREN-PE's Multi-Year Plan, built for the Planning and Quality Office (ASPLAQ): it tracks 102 initiatives from 42 managers linked to 7 strategic goals, with data synced in real time.",
+"Panel del Plan Plurianual del COREN-PE, hecho para la Asesoría de Planificación y Calidad (ASPLAQ): sigue 102 iniciativas de 42 gestores vinculadas a 7 objetivos estratégicos, con datos sincronizados en tiempo real.",
+"Dashboard für den Mehrjahresplan des COREN-PE, entwickelt für die Stabsstelle für Planung und Qualität (ASPLAQ): Es verfolgt 102 Initiativen von 42 Führungskräften zu 7 strategischen Zielen, mit Daten in Echtzeit."
+],
+"Mapa de conexões interativo entre pessoas e objetivos: passe o mouse ou clique num gestor para ver os vínculos dele, com linhas coloridas por objetivo e destaque para quem atua em mais de uma frente.": [
+"Interactive connection map between people and goals: hover or click a manager to see their links, with lines colored by goal and highlights for those working on more than one front.",
+"Mapa de conexiones interactivo entre personas y objetivos: pasa el mouse o haz clic en un gestor para ver sus vínculos, con líneas de color por objetivo y destaque para quien actúa en más de un frente.",
+"Interaktive Verbindungskarte zwischen Menschen und Zielen: Mit Mausbewegung oder Klick auf eine Führungskraft erscheinen ihre Verbindungen, mit farbigen Linien pro Ziel und Hervorhebung derer, die an mehreren Fronten arbeiten."
+],
+"Análise por objetivo, evolução mensal, matriz gestor × objetivo, OKRs e análise de risco FMEA, com exportação em PDF no formato de slides.": [
+"Analysis by goal, monthly progress, a manager × goal matrix, OKRs and FMEA risk analysis, with PDF export as slides.",
+"Análisis por objetivo, evolución mensual, matriz gestor × objetivo, OKR y análisis de riesgo FMEA, con exportación en PDF en formato de diapositivas.",
+"Analyse pro Ziel, monatlicher Verlauf, Matrix Führungskraft × Ziel, OKRs und FMEA-Risikoanalyse, mit PDF-Export im Folienformat."
+],
+"Banco no Supabase com atualização em tempo real e modo de edição separado do modo de visualização.": [
+"Supabase database with real-time updates and an editing mode separate from the viewing mode.",
+"Base de datos en Supabase con actualización en tiempo real y modo de edición separado del modo de visualización.",
+"Supabase-Datenbank mit Echtzeit-Aktualisierung und einem vom Ansichtsmodus getrennten Bearbeitungsmodus."
+],
+"Abrir o LumiHub na consulta por gestor": [
+"Open LumiHub on the manager view",
+"Abrir LumiHub en la consulta por gestor",
+"LumiHub in der Ansicht nach Führungskraft öffnen"
+],
+"Consulta por gestor com indicadores de iniciativas concluídas, em andamento e canceladas": [
+"Manager view with completed, in-progress and cancelled initiative indicators",
+"Consulta por gestor con indicadores de iniciativas concluidas, en curso y canceladas",
+"Ansicht nach Führungskraft mit Kennzahlen zu abgeschlossenen, laufenden und abgebrochenen Initiativen"
+],
+"Chart.js": [
+"Chart.js",
+"Chart.js",
+"Chart.js"
 ]
 };
