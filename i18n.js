@@ -135,11 +135,6 @@ window.I18N={
 "Validez: indefinida",
 "Gültig: unbegrenzt"
 ],
-"Seja gentil, faça backup.": [
-"Be kind, back it up.",
-"Sé amable, haz backup.",
-"Sei nett, mach ein Backup."
-],
 "Formação em Neuromodulação": [
 "Neuromodulation Course",
 "Formación en Neuromodulación",
