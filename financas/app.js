@@ -81,7 +81,7 @@ function mascaraMoeda(inp, ev) {
 function padrao() {
   const c = (nome, i) => ({ id: uid(), nome, cor: CORES[i % CORES.length] });
   return {
-    v: 1, saldoInicial: 0, ultimoBackup: null,
+    v: 1, saldoInicial: 0, ultimoBackup: null, config: { poupanca: 10 },
     cats: {
       out: ["Moradia", "Alimentação", "Transporte", "Saúde", "Educação", "Lazer", "Compras", "Assinaturas", "Contas", "Outros"].map(c),
       in: ["Salário", "Freelas e projetos", "Bolsa e auxílios", "Investimentos", "Outros"].map((n, i) => c(n, i + 3))
@@ -92,12 +92,15 @@ function padrao() {
 function migrar(d) {
   const p = padrao();
   if (!d || typeof d !== "object") return p;
-  const cats = l => Array.isArray(l) && l.length ? l.filter(c => c && c.id).map(c => ({ id: String(c.id), nome: String(c.nome || "Sem nome").slice(0, 30), cor: corOk(c.cor) })) : null;
+  const cats = l => Array.isArray(l) && l.length ? l.filter(c => c && c.id).map(c => ({ id: String(c.id), nome: String(c.nome || "Sem nome").slice(0, 30), cor: corOk(c.cor), ...(c.transf ? { transf: true } : {}) })) : null;
+  // toda conta tem uma categoria "Transferências" de cada lado (id fixo, para não duplicar entre aparelhos)
+  const comTransf = (l, tipo) => l.some(c => c.transf) ? l : [...l, { id: "transf-" + tipo, nome: "Transferências", cor: "#9a968c", transf: true }];
   return {
     v: 1,
     saldoInicial: Number(d.saldoInicial) || 0,
     ultimoBackup: d.ultimoBackup || null,
-    cats: { out: cats(d.cats?.out) || p.cats.out, in: cats(d.cats?.in) || p.cats.in },
+    cats: { out: comTransf(cats(d.cats?.out) || p.cats.out, "out"), in: comTransf(cats(d.cats?.in) || p.cats.in, "in") },
+    config: { poupanca: Math.min(80, Math.max(0, Number(d.config?.poupanca ?? 10) || 0)) },
     tx: Array.isArray(d.tx) ? d.tx.filter(t => t && t.id && /^\d{4}-\d{2}-\d{2}$/.test(t.data) && Number.isFinite(Number(t.valor)))
       .map(t => ({ ...t, valor: Number(t.valor), tipo: t.tipo === "in" ? "in" : "out", desc: String(t.desc || "").slice(0, 80), pago: !!t.pago })) : [],
     orc: d.orc && typeof d.orc === "object" ? d.orc : {},
@@ -149,6 +152,129 @@ function gerarFixos(ate) {
     }
   }
   return novos;
+}
+
+/* ---------- saúde financeira: métricas, nota e alertas ---------- */
+const ehTransf = t => !!cat(t.cat).transf;
+const reais = l => l.filter(t => !ehTransf(t));                       // sem transferências entre contas suas
+const ehVariavel = t => t.tipo === "out" && !t.fixo && !ehTransf(t);   // gasto do dia a dia (sem contas fixas)
+const soma = l => l.reduce((s, t) => s + t.valor, 0);
+const media = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+// até 3 meses anteriores a k que tenham algum lançamento
+function historico(k, n = 3) {
+  const out = [];
+  for (let m = somaMes(k, -1), i = 0; i < 12 && out.length < n; m = somaMes(m, -1), i++) if (reais(doMes(m)).length) out.push(m);
+  return out;
+}
+const faixa = v => v === null ? "na" : v >= .75 ? "bom" : v >= .4 ? "meio" : "ruim";
+function saude(k) {
+  const l = reais(doMes(k)), ent = soma(l.filter(t => t.tipo === "in")), sai = soma(l.filter(t => t.tipo === "out"));
+  const hist = historico(k), agora = mesDe(hoje()), emCurso = k === agora;
+  const ind = [];
+  // 1) taxa de poupança
+  const poup = ent > 0 ? (ent - sai) / ent : null;
+  ind.push({ id: "poupanca", nome: emCurso ? "Taxa de poupança (prevista)" : "Taxa de poupança", peso: 35,
+    valor: poup === null ? "—" : `${Math.round(poup * 100)}%`, nota: poup === null ? null : Math.max(0, Math.min(1, poup / .2)),
+    detalhe: poup === null ? "sem receitas neste mês" : poup >= .2 ? "acima dos 20% recomendados" : poup >= .1 ? "entre 10% e 20%: dá para melhorar" : poup >= 0 ? "abaixo de 10%" : "gastou mais do que ganhou" });
+  // 2) peso dos gastos fixos
+  const fx = S.fixos.filter(f => fixoAtivo(f, k));
+  const rendaFixa = fx.filter(f => f.grupo !== "gasto").reduce((s, f) => s + f.valor, 0), gastoFixo = fx.filter(f => f.grupo === "gasto").reduce((s, f) => s + f.valor, 0);
+  const base = rendaFixa || ent, peso = gastoFixo && base ? gastoFixo / base : null;
+  ind.push({ id: "fixos", nome: "Peso dos gastos fixos", peso: 20,
+    valor: peso === null ? "—" : `${Math.round(peso * 100)}%`, nota: peso === null ? null : Math.max(0, Math.min(1, (.7 - peso) / .35)),
+    detalhe: peso === null ? (S.fixos.some(f => f.inicio > k) && !fx.length ? `seus fixos começam em ${nomeMes(S.fixos.map(f => f.inicio).filter(i => i > k).sort()[0]).toLowerCase()}` : "cadastre seus gastos fixos em Orçamento") : peso <= .35 ? "confortável (até 35%)" : peso <= .5 ? "no limite (35% a 50%)" : "alto: sobra pouco para imprevistos" });
+  // 3) reserva de emergência em meses
+  const custo = hist.length ? media(hist.map(m => soma(reais(doMes(m)).filter(t => t.tipo === "out")))) : (sai || null);
+  const metaRes = S.metas.find(m => /reserva|emerg/i.test(m.nome)), guardado = metaRes ? metaRes.guardado : 0;
+  const meses = custo ? guardado / custo : null;
+  ind.push({ id: "reserva", nome: "Reserva de emergência", peso: 30,
+    valor: meses === null ? "—" : `${meses.toFixed(1).replace(".", ",")} ${meses >= 1 && meses < 2 ? "mês" : "meses"}`, nota: meses === null ? null : Math.min(1, meses / 6),
+    detalhe: !metaRes ? "crie a meta “Reserva de emergência”" : meses === null ? "precisa de gastos registrados" : meses >= 6 ? "completa (6 meses ou mais)" : meses >= 3 ? "boa, siga até 6 meses" : `o mínimo recomendado é ${R(custo * 3)} (3 meses)` });
+  // 4) ritmo de gastos do dia a dia comparado com a sua média
+  let ritmo = null, esperado = null, feito = null;
+  if (hist.length) {
+    const mediaVar = media(hist.map(m => soma(doMes(m).filter(ehVariavel))));
+    const frac = emCurso ? Number(hoje().slice(8)) / ultimoDia(k) : 1;
+    feito = soma(doMes(k).filter(t => ehVariavel(t) && (!emCurso || t.data <= hoje())));
+    esperado = mediaVar * frac;
+    ritmo = esperado > 0 ? feito / esperado : null;
+  }
+  ind.push({ id: "ritmo", nome: emCurso ? "Ritmo de gastos" : "Gastos vs. sua média", peso: 15,
+    valor: ritmo === null ? "—" : `${Math.round(ritmo * 100)}%`, nota: ritmo === null ? null : Math.max(0, Math.min(1, (1.5 - ritmo) / .5)),
+    detalhe: ritmo === null ? "começa quando houver 1 mês completo de histórico" : ritmo <= 1 ? "dentro do seu normal" : ritmo <= 1.2 ? "um pouco acima do normal" : "bem acima do normal",
+    feito, esperado });
+  const validos = ind.filter(i => i.nota !== null), pesoTot = validos.reduce((s, i) => s + i.peso, 0);
+  const nota = pesoTot ? Math.round(validos.reduce((s, i) => s + i.nota * i.peso, 0) / pesoTot * 100) : null;
+  return { ind, nota, ent, sai, hist, custo, emCurso };
+}
+// quanto dá para gastar por dia até o fim do mês (só no mês atual)
+function livreParaGastar() {
+  const k = mesDe(hoje()), dia = Number(hoje().slice(8)), restantes = ultimoDia(k) - dia + 1;
+  const ent = soma(reais(doMes(k)).filter(t => t.tipo === "in"));
+  const guardar = Math.max(0, ent * (S.config.poupanca || 0) / 100);
+  const livre = saldoAte(k) - guardar;  // saldo previsto no fim do mês (com o que ainda vai entrar e sair), menos o que você quer guardar
+  return { livre, guardar, restantes, porDia: livre / restantes, fim: `${p2(ultimoDia(k))}/${k.slice(5)}` };
+}
+const EXPLICA = {
+  poupanca: ["Taxa de poupança", "Quanto da sua renda sobra no mês depois de todos os gastos (transferências entre contas suas não contam).\n\nReferência: guardar de 10% a 20% da renda.\n\nComo melhorar: separe o valor de guardar assim que o salário cair (“pague-se primeiro”) e corte primeiro os gastos pequenos que se repetem, como delivery e corridas de app."],
+  fixos: ["Peso dos gastos fixos", "Quanto dos seus ganhos fixos (salário e extras) já está comprometido com contas que vêm todo mês: aluguel, energia, internet, academia, assinaturas.\n\nReferência: até 35% é confortável; acima de 50% sobra pouco para o resto e para imprevistos.\n\nComo melhorar: renegocie planos, cancele assinaturas que usa pouco e evite assumir novas parcelas."],
+  reserva: ["Reserva de emergência", "Por quantos meses você se manteria se a renda parasse, com o que já guardou na meta “Reserva de emergência”.\n\nReferência: de 3 a 6 meses dos seus gastos, num lugar seguro e que permita sacar no mesmo dia.\n\nComo melhorar: guarde um valor fixo todo mês nessa meta antes de pensar em outras, como viagens."],
+  ritmo: ["Ritmo de gastos", "Compara seus gastos do dia a dia (tudo menos contas fixas e transferências) com o que você costuma gastar até esta altura do mês, pela média dos seus últimos meses.\n\nReferência: até 100% está dentro do seu normal. Acima disso, o mês tende a fechar com menos sobra.\n\nComo melhorar: veja em “Para onde foi o dinheiro” qual categoria puxou o aumento e segure ela nos próximos dias."],
+  livre: ["Livre para gastar", "É o saldo que deve sobrar no fim do mês (contando o que ainda vai entrar e as contas que faltam pagar), menos o valor que você quer guardar, dividido pelos dias que faltam.\n\nSe gastar até esse valor por dia, você fecha o mês no azul e ainda guarda o que planejou.\n\nO percentual para guardar fica em Ajustes."],
+  nota: ["Nota de saúde financeira", "Uma nota de 0 a 100 que junta os quatro indicadores: taxa de poupança (35%), reserva de emergência (30%), peso dos gastos fixos (20%) e ritmo de gastos (15%). Indicadores sem dados ficam de fora da conta.\n\n80 ou mais: ótima · 60 a 79: boa · 40 a 59: atenção · abaixo de 40: crítica.\n\nÉ um guia para acompanhar sua evolução mês a mês, não um diagnóstico."]
+};
+const explicar = id => perguntar({ titulo: EXPLICA[id][0], msg: EXPLICA[id][1], botoes: [{ v: "ok", txt: "Entendi" }], cancelar: false });
+
+function cardSaude(sd) {
+  const cor = n => n === null ? "var(--mute)" : n >= 80 ? "var(--in)" : n >= 60 ? "#6b8e23" : n >= 40 ? "#c98a00" : "var(--out)";
+  const rot = n => n === null ? "Sem dados ainda" : n >= 80 ? "Ótima" : n >= 60 ? "Boa" : n >= 40 ? "Atenção" : "Crítica";
+  const n = sd.nota, arco = n === null ? 0 : n / 100 * 125.66;
+  return `<div class="tit"><h3>Saúde financeira</h3><button class="lnk" type="button" data-explica="nota">Como funciona?</button></div>
+    <div class="card saude">
+      <div class="nota-box" role="img" aria-label="Nota ${n === null ? "indisponível" : n + " de 100, " + rot(n)}">
+        <svg viewBox="0 0 100 58" aria-hidden="true"><path d="M10 50a40 40 0 0 1 80 0" fill="none" style="stroke:var(--sand)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M10 50a40 40 0 0 1 80 0" fill="none" stroke="${cor(n)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${arco.toFixed(1)} 200"/></svg>
+        <b style="color:${cor(n)}">${n === null ? "—" : n}</b><span>${rot(n)}</span>
+      </div>
+      <ul class="inds">${sd.ind.map(i => `<li><button type="button" data-explica="${i.id}" class="ind ${faixa(i.nota)}">
+        <span class="sinal" aria-hidden="true"></span><span class="txt"><b>${esc(i.nome)}</b><small>${esc(i.detalhe)}</small></span><span class="v num">${esc(i.valor)}</span><span class="q" aria-hidden="true">?</span></button></li>`).join("")}</ul>
+    </div>`;
+}
+
+function alertasSaude(k, sd) {
+  const al = [], agora = mesDe(hoje()), h = hoje();
+  const fmt = (txt, tipo = "") => `<div class="alerta-b ${tipo}"><span>${txt}</span></div>`;
+  if (k === agora) {
+    const lv = livreParaGastar();
+    if (lv.livre < 0) al.push(fmt(`<b>Atenção:</b> pelas contas do mês faltam ${R(-lv.livre)} para fechar no azul${lv.guardar ? ", já contando o que você quer guardar" : ""}.`, "x"));
+    const r = sd.ind.find(i => i.id === "ritmo");
+    if (r.feito !== null && r.esperado > 0 && r.feito > r.esperado * 1.15 && r.feito - r.esperado >= 30)
+      al.push(fmt(`<b>Ritmo acima do normal:</b> ${R(r.feito)} em gastos do dia a dia até agora, ${Math.round((r.feito / r.esperado - 1) * 100)}% acima do que você costuma gastar até o dia ${Number(h.slice(8))} (${R(r.esperado)}).`));
+  }
+  // categoria acima da sua média
+  if (sd.hist.length) {
+    const acima = [];
+    for (const c of S.cats.out) {
+      if (c.transf) continue;
+      const atual = soma(doMes(k).filter(t => t.tipo === "out" && t.cat === c.id && (k !== agora || t.data <= h)));
+      const md = media(sd.hist.map(m => soma(doMes(m).filter(t => t.tipo === "out" && t.cat === c.id))));
+      if (md > 0 && atual > md * 1.25 && atual - md >= 30)
+        acima.push({ exc: atual - md, html: `<div class="alerta-b"><i class="dot" style="--c:${c.cor}"></i><span><b>${esc(c.nome)}</b>: ${R(atual)} ${k === agora ? "até agora" : "no mês"}, ${Math.round((atual / md - 1) * 100)}% acima da sua média (${R(md)}).</span></div>` });
+    }
+    acima.sort((a, b) => b.exc - a.exc).slice(0, 2).forEach(x => al.push(x.html)); // só as 2 que mais passaram, para não poluir
+  }
+  // contas a pagar vencidas ou vencendo em até 3 dias
+  const em3 = iso(new Date(Date.now() + 3 * 864e5));
+  const atrasadas = S.tx.filter(t => t.tipo === "out" && !t.pago && t.data < h && !ehTransf(t)).sort((a, b) => a.data.localeCompare(b.data));
+  const logo = S.tx.filter(t => t.tipo === "out" && !t.pago && t.data >= h && t.data <= em3 && !ehTransf(t)).sort((a, b) => a.data.localeCompare(b.data));
+  const nome = t => esc(t.desc || cat(t.cat).nome);
+  if (atrasadas.length === 1) al.push(fmt(`<b>${nome(atrasadas[0])}</b> (${R(atrasadas[0].valor)}) venceu em ${dataCurta(atrasadas[0].data)} e ainda está pendente.`, "x"));
+  else if (atrasadas.length > 1) al.push(fmt(`<b>${atrasadas.length} contas vencidas</b> ainda pendentes, somando ${R(soma(atrasadas))}. A mais antiga é ${nome(atrasadas[0])}, de ${dataCurta(atrasadas[0].data)}.`, "x"));
+  for (const t of logo.slice(0, 3)) {
+    const quando = t.data === h ? "vence hoje" : t.data === iso(new Date(Date.now() + 864e5)) ? "vence amanhã" : `vence em ${dataCurta(t.data)}`;
+    al.push(fmt(`<b>${nome(t)}</b> ${quando} (${R(t.valor)}).`));
+  }
+  return al;
 }
 
 /* ---------- estado da tela ---------- */
@@ -234,8 +360,18 @@ function rResumo() {
     <div class="card kpi" style="--c:var(--g)"><small>Saldo acumulado</small><b class="num ${acum < 0 ? "neg" : ""}">${R(acum)}</b><em>no fim de ${esc(nomeMes(mes, true))}</em></div>
   </div>`;
 
+  const sd = saude(mes);
+  if (mes === mesDe(hoje())) {
+    const lv = livreParaGastar();
+    h += `<button type="button" class="card livre ${lv.livre < 0 ? "neg-b" : ""}" data-explica="livre">
+      <span class="rot">Livre para gastar até ${lv.fim}</span>
+      <b class="num">${lv.livre < 0 ? R(lv.livre) : R(lv.porDia) + "<small> por dia</small>"}</b>
+      <span class="sub">${lv.livre < 0 ? "o mês está no vermelho" : `${R(lv.livre)} nos ${lv.restantes} ${lv.restantes === 1 ? "dia que falta" : "dias que faltam"}`}${lv.guardar ? ` · ${R(lv.guardar)} separados para guardar (${S.config.poupanca}%)` : ""}</span>
+    </button>`;
+  }
+
   // alertas
-  const al = [];
+  const al = alertasSaude(mes, sd);
   for (const c of S.cats.out) {
     const lim = Number(S.orc[c.id]); if (!lim) continue;
     const g = l.filter(x => x.tipo === "out" && x.cat === c.id).reduce((s, x) => s + x.valor, 0);
@@ -245,6 +381,7 @@ function rResumo() {
   const semBackup = S.tx.length >= 15 && (!S.ultimoBackup || difMeses(mesDe(S.ultimoBackup), mesDe(hoje())) >= 1);
   if (semBackup) al.push(`<div class="alerta-b"><span style="flex:1">${S.ultimoBackup ? `Último backup em ${dataCurta(S.ultimoBackup)}.` : "Você ainda não fez backup."} Vale guardar uma cópia extra.</span><button class="btn peq" type="button" data-acao="backup">Fazer backup</button></div>`);
   if (al.length) h += `<div class="alertas" style="margin-top:14px">${al.join("")}</div>`;
+  h += cardSaude(sd);
 
   // pendentes
   const pend = l.filter(x => !x.pago).sort((a, b) => a.data.localeCompare(b.data));
@@ -256,15 +393,16 @@ function rResumo() {
 
   // gráficos
   const porCat = {};
-  l.filter(x => x.tipo === "out").forEach(x => porCat[x.cat] = (porCat[x.cat] || 0) + x.valor);
+  l.filter(x => x.tipo === "out" && !ehTransf(x)).forEach(x => porCat[x.cat] = (porCat[x.cat] || 0) + x.valor);
   let itens = Object.entries(porCat).map(([id, v]) => ({ ...cat(id), v })).sort((a, b) => b.v - a.v);
   if (itens.length > 7) {
     const resto = itens.slice(6).reduce((s, x) => s + x.v, 0);
     itens = [...itens.slice(0, 6), { nome: "Outras", cor: "#9a968c", v: resto }];
   }
+  const gastoReal = soma(itens);
   h += `<div class="grid duas" style="margin-top:4px">
-    <div><div class="tit"><h3>Para onde foi o dinheiro</h3></div><div class="card">${t.sai ? `<div class="rosca">${rosca(itens, t.sai)}<ul>${itens.map(i =>
-      `<li><i class="dot" style="--c:${i.cor}"></i><span>${esc(i.nome)}</span><b class="num">${R(i.v)}</b><i>${Math.round(i.v / t.sai * 100)}%</i></li>`).join("")}</ul></div>`
+    <div><div class="tit"><h3>Para onde foi o dinheiro</h3></div><div class="card">${gastoReal ? `<div class="rosca">${rosca(itens, gastoReal)}<ul>${itens.map(i =>
+      `<li><i class="dot" style="--c:${i.cor}"></i><span>${esc(i.nome)}</span><b class="num">${R(i.v)}</b><i>${Math.round(i.v / gastoReal * 100)}%</i></li>`).join("")}</ul></div>`
       : `<p class="vazio">Nenhuma despesa em ${esc(nomeMes(mes))}.</p>`}</div></div>
     <div><div class="tit"><h3>Últimos 6 meses</h3></div><div class="card barras">${barras()}</div></div>
   </div>`;
@@ -310,7 +448,7 @@ function rOrcamento() {
   const el = $("#aba-orcamento");
   const l = doMes(mes).filter(t => t.tipo === "out");
   const gasto = id => l.filter(t => t.cat === id).reduce((s, t) => s + t.valor, 0);
-  const cats = [...S.cats.out].sort((a, b) => (Number(S.orc[b.id]) ? 1 : 0) - (Number(S.orc[a.id]) ? 1 : 0) || gasto(b.id) - gasto(a.id));
+  const cats = S.cats.out.filter(c => !c.transf).sort((a, b) => (Number(S.orc[b.id]) ? 1 : 0) - (Number(S.orc[a.id]) ? 1 : 0) || gasto(b.id) - gasto(a.id));
   const totLim = S.cats.out.reduce((s, c) => s + (Number(S.orc[c.id]) || 0), 0);
   const totG = S.cats.out.filter(c => Number(S.orc[c.id])).reduce((s, c) => s + gasto(c.id), 0);
   const pct = totLim ? Math.min(100, totG / totLim * 100) : 0;
@@ -397,6 +535,9 @@ function rAjustes() {
     <div class="card bloco"><p>Conectado como <b style="color:var(--ink)">${esc(Nuvem.email)}</b>. Seus dados sincronizam sozinhos entre os aparelhos em que você entrar.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-acao="sincronizar">Sincronizar agora</button>
       <button class="btn" type="button" data-acao="sair">Sair da conta</button></div></div>
+    <div class="tit"><h3>Quanto quer guardar</h3></div>
+    <div class="card bloco"><p>Percentual da renda do mês que você quer separar antes de gastar. Ele sai do “Livre para gastar”. O comum é de 10% a 20%.</p>
+      <div style="display:flex;align-items:center;gap:8px"><label for="cfg-poup" class="sr">Percentual para guardar</label><input id="cfg-poup" type="number" min="0" max="80" step="1" inputmode="numeric" value="${S.config.poupanca}" style="max-width:96px"><span>% da renda</span></div></div>
     <div class="tit"><h3>Saldo inicial</h3></div>
     <div class="card bloco"><p>Quanto você tinha em conta antes de começar a usar. Entra no saldo acumulado.</p>
       <div><label for="saldo-ini" class="sr">Saldo inicial</label><input id="saldo-ini" inputmode="decimal" data-moeda="neg" value="${esc(paraCampo(S.saldoInicial))}" placeholder="0,00" style="max-width:220px"></div></div>
@@ -404,6 +545,7 @@ function rAjustes() {
       <div><div class="tit"><h3>Categorias de despesa</h3></div><div class="card">${lista("out")}</div></div>
       <div><div class="tit"><h3>Categorias de receita</h3></div><div class="card">${lista("in")}</div></div>
     </div>
+    <p class="dica" style="margin-top:10px">Use <b>Transferências</b> para dinheiro que só muda de conta (entre contas suas, por exemplo). Ela entra no saldo, mas não conta como gasto nem como renda nas métricas.</p>
     <div class="tit"><h3>Backup e exportação</h3><small>${S.ultimoBackup ? `último backup em ${dataCurta(S.ultimoBackup)}/${S.ultimoBackup.slice(0, 4)}` : "nenhum backup ainda"}</small></div>
     <div class="card bloco">
       <p>Seus dados já ficam guardados na sua conta. O backup é uma cópia extra que fica com você, e a planilha abre no Excel ou no Google Planilhas.</p>
@@ -749,6 +891,8 @@ document.addEventListener("click", async e => {
   const fechar = e.target.closest("[data-fechar]");
   if (fechar) { fechar.closest("dialog").close(); return; }
   if (e.target.tagName === "DIALOG" && e.target.id !== "dlg-ask") { e.target.close(); return; }
+  const ex = e.target.closest("[data-explica]");
+  if (ex) { explicar(ex.dataset.explica); return; }
   const ab = e.target.closest("[data-aba]");
   if (ab) { irAba(ab.dataset.aba); return; }
   const el = e.target.closest("[data-acao]");
@@ -795,6 +939,7 @@ document.addEventListener("click", async e => {
     }
     case "cat-del": {
       const tipo = S.cats.out.some(c => c.id === id) ? "out" : "in", l = S.cats[tipo];
+      if (cat(id).transf) { aviso("A categoria de transferências não pode ser excluída. Dá para renomear."); break; }
       if (l.length <= 1) { aviso("Precisa ficar pelo menos uma categoria."); break; }
       const c = cat(id), usos = S.tx.filter(t => t.cat === id).length;
       const destino = l.find(x => x.id !== id && /^outr/i.test(x.nome)) || l.find(x => x.id !== id);
@@ -833,6 +978,7 @@ document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.catNome) { const c = cat(t.dataset.catNome); const n = t.value.trim().slice(0, 30); if (c.id && n) { c.nome = n; salvar(); aviso("Categoria renomeada."); } else t.value = c.nome; }
   else if (t.dataset.catCor) { const c = cat(t.dataset.catCor); if (c.id) { c.cor = corOk(t.value); salvar(); } }
+  else if (t.id === "cfg-poup") { const n = Math.min(80, Math.max(0, Math.round(Number(t.value) || 0))); t.value = n; S.config.poupanca = n; salvar(); aviso(`Vamos separar ${n}% da renda para guardar.`); }
   else if (t.id === "saldo-ini") { const n = t.value.trim() ? r2(num(t.value)) : 0; if (Number.isNaN(n)) { aviso("Valor inválido."); t.value = paraCampo(S.saldoInicial); return; } S.saldoInicial = n; salvar(); aviso("Saldo inicial salvo."); }
 });
 document.addEventListener("input", e => {

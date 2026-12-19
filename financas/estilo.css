@@ -204,3 +204,31 @@ dialog h3{font-size:21px;margin-bottom:14px;padding-right:40px}
 @media(min-width:720px){.tres{grid-template-columns:repeat(3,1fr);gap:12px;padding-block:14px}.tres>div{display:block;padding:0}.tres>div+div{border-top:0;border-left:1px solid var(--line);padding-left:12px}.tres b{display:block;margin-top:4px}}
 
 .tx .txt small.obs{font-style:italic;white-space:normal}
+
+/* livre para gastar */
+.card.livre{display:block;width:100%;text-align:left;margin-top:12px;color:inherit;border-left:6px solid var(--g);cursor:pointer}
+.card.livre .rot{display:block;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.card.livre b{display:block;font:700 clamp(26px,7vw,34px) "Chakra Petch",sans-serif;margin:2px 0;color:var(--in)}
+.card.livre b small{font-size:15px;font-weight:700;color:var(--mute)}
+.card.livre .sub{display:block;font-size:13.5px;color:var(--mute)}
+.card.livre.neg-b{border-left-color:var(--r)}.card.livre.neg-b b{color:var(--out)}
+
+/* saúde financeira */
+.saude{display:grid;gap:14px}
+@media(min-width:720px){.saude{grid-template-columns:200px 1fr;align-items:center}}
+.nota-box{display:grid;justify-items:center;position:relative;padding-top:4px}
+.nota-box svg{width:170px;height:auto;display:block}
+.nota-box b{position:absolute;top:44px;font:700 38px "Chakra Petch",sans-serif;line-height:1}
+.nota-box span{font-weight:700;font-size:15px;margin-top:-2px}
+.inds{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ind{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;text-align:left;color:inherit}
+.inds li:first-child .ind{border-top:0}
+.ind .sinal{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line)}
+.ind.bom .sinal{background:var(--in)}.ind.meio .sinal{background:#e0a100}.ind.ruim .sinal{background:var(--out)}
+.ind .txt{flex:1;overflow:hidden}
+.ind .txt b{display:block;font-size:14.5px}
+.ind .txt small{display:block;font-size:12.5px;color:var(--mute)}
+.ind .v{font:700 17px "Chakra Petch",sans-serif;white-space:nowrap}
+.ind.ruim .v{color:var(--out)}.ind.bom .v{color:var(--in)}
+.ind .q{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute);flex:none}
+#ask-msg{white-space:pre-line}
