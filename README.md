@@ -24,7 +24,7 @@ As telas do Sistema de Gestão Acadêmica (Faculdade IDE) em `capas/ide-*.jpg` u
 - `fontes/` — Chakra Petch e DM Sans hospedadas no próprio site (nenhuma chamada ao Google)
 - `briefing/` — questionário de identidade visual para clientes (luizsarmentopereira.github.io/briefing/). As perguntas e opções ficam em `briefing/dados.js`; o motor e o prompt gerado, em `briefing/app.js`. As respostas ficam só no navegador do cliente até ele enviar pelo WhatsApp, por e-mail ou baixar o arquivo `.md`.
 
-- `financas/` — organizador de finanças pessoais (luizsarmentopereira.github.io/financas/): receitas e despesas por mês, contas fixas e parcelas, orçamento por categoria, metas, backup em `.json` e exportação `.csv`. Tudo fica no `localStorage` do navegador (chave `financas-v1`); nada é enviado. Página com `noindex`. Código em `financas/app.js`, estilo em `financas/estilo.css`.
+- `financas/` — organizador de finanças pessoais (luizsarmentopereira.github.io/financas/): receitas e despesas por mês, contas fixas e parcelas, orçamento por categoria, metas, backup em `.json` e exportação `.csv`. Login em `financas/login.html` (Supabase Auth: e-mail e senha, confirmação e recuperação por e-mail). Os dados ficam no projeto Supabase `financas` (tabela `financas_dados`, um documento JSON por usuário, protegida por RLS) e numa cópia local por conta para abrir rápido e funcionar sem internet; a sincronização e a detecção de conflito entre aparelhos estão em `financas/nuvem.js`. Biblioteca `@supabase/supabase-js` servida localmente em `financas/vendor/` (licença MIT). Páginas com `noindex`.
 
 ## Segurança
 

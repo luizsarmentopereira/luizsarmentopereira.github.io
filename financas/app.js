@@ -1,7 +1,7 @@
-/* Finanças · organizador pessoal. Tudo fica no localStorage deste navegador; nada é enviado para lugar nenhum. */
+/* Finanças · organizador pessoal. Os dados ficam na conta da pessoa (Supabase, ver nuvem.js)
+   e numa cópia local por conta, para abrir rápido e funcionar sem internet. */
 "use strict";
 (() => {
-const CHAVE = "financas-v1";
 const CORES = ["#f26a1b","#ffb81c","#d93a26","#2a9d8f","#3d6fb6","#8a5cb8","#6b8e23","#c2577a","#a07a4a","#5e6472"];
 const $ = (s, el = document) => el.querySelector(s);
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -82,15 +82,9 @@ function migrar(d) {
     metas: Array.isArray(d.metas) ? d.metas.filter(m => m && m.id) : []
   };
 }
-function carregar() {
-  try { const t = localStorage.getItem(CHAVE); if (t) return migrar(JSON.parse(t)); } catch (e) { /* segue com o padrão */ }
-  return padrao();
-}
-let S = carregar();
-function salvar() {
-  try { localStorage.setItem(CHAVE, JSON.stringify(S)); }
-  catch (e) { aviso("Não consegui salvar neste navegador. Faça um backup."); }
-}
+let S = padrao();
+// cada mudança vai para a cópia local e, logo depois, para a nuvem
+function salvar() { Nuvem.alterado(); }
 try { navigator.storage?.persist?.(); } catch (e) { /* opcional */ }
 
 const todasCats = () => [...S.cats.out, ...S.cats.in];
@@ -176,7 +170,7 @@ function rResumo() {
         <button class="btn pri" type="button" data-acao="novo">+ Fazer o primeiro lançamento</button>
         <button class="btn" type="button" data-aba="ajustes">Restaurar um backup</button>
       </div></div>
-      <p class="dica" style="text-align:center;margin-top:14px">Os dados ficam só neste navegador. Ninguém mais vê, nem eu.</p>`;
+      <p class="dica" style="text-align:center;margin-top:14px">Tudo fica salvo na sua conta e aparece em qualquer aparelho em que você entrar.</p>`;
     return;
   }
   const l = doMes(mes), t = totais(l), saldo = t.ent - t.sai, acum = saldoAte(mes);
@@ -197,7 +191,7 @@ function rResumo() {
     else if (g >= lim * .8) al.push(`<div class="alerta-b"><i class="dot" style="--c:${c.cor}"></i><span><b>${esc(c.nome)}</b> já usou ${Math.round(g / lim * 100)}% do limite. Restam ${R(lim - g)}.</span></div>`);
   }
   const semBackup = S.tx.length >= 15 && (!S.ultimoBackup || difMeses(mesDe(S.ultimoBackup), mesDe(hoje())) >= 1);
-  if (semBackup) al.push(`<div class="alerta-b"><span style="flex:1">${S.ultimoBackup ? `Último backup em ${dataCurta(S.ultimoBackup)}.` : "Você ainda não fez backup."} Os dados só existem neste navegador.</span><button class="btn peq" type="button" data-acao="backup">Fazer backup</button></div>`);
+  if (semBackup) al.push(`<div class="alerta-b"><span style="flex:1">${S.ultimoBackup ? `Último backup em ${dataCurta(S.ultimoBackup)}.` : "Você ainda não fez backup."} Vale guardar uma cópia extra.</span><button class="btn peq" type="button" data-acao="backup">Fazer backup</button></div>`);
   if (al.length) h += `<div class="alertas" style="margin-top:14px">${al.join("")}</div>`;
 
   // pendentes
@@ -320,6 +314,10 @@ function rAjustes() {
       <button class="icn" type="button" data-acao="cat-del" data-id="${esc(c.id)}" aria-label="Excluir ${esc(c.nome)}">✕</button></li>`).join("")}</ul>
     <button class="btn peq" type="button" data-acao="cat-add" data-v="${tipo}" style="margin-top:10px">+ Categoria</button>`;
   el.innerHTML = `
+    <div class="tit"><h3>Sua conta</h3></div>
+    <div class="card bloco"><p>Conectado como <b style="color:var(--ink)">${esc(Nuvem.email)}</b>. Seus dados sincronizam sozinhos entre os aparelhos em que você entrar.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-acao="sincronizar">Sincronizar agora</button>
+      <button class="btn" type="button" data-acao="sair">Sair da conta</button></div></div>
     <div class="tit"><h3>Saldo inicial</h3></div>
     <div class="card bloco"><p>Quanto você tinha em conta antes de começar a usar. Entra no saldo acumulado.</p>
       <div><label for="saldo-ini" class="sr">Saldo inicial</label><input id="saldo-ini" inputmode="decimal" value="${esc(paraCampo(S.saldoInicial))}" placeholder="0,00" style="max-width:220px"></div></div>
@@ -329,15 +327,14 @@ function rAjustes() {
     </div>
     <div class="tit"><h3>Backup e exportação</h3><small>${S.ultimoBackup ? `último backup em ${dataCurta(S.ultimoBackup)}/${S.ultimoBackup.slice(0, 4)}` : "nenhum backup ainda"}</small></div>
     <div class="card bloco">
-      <p>Os dados ficam só neste navegador, em nenhum servidor. Baixe um backup de vez em quando e use o mesmo arquivo para levar tudo a outro celular ou computador.</p>
-      <p>No iPhone, adicione esta página à Tela de Início (Compartilhar → Adicionar à Tela de Início). Assim o Safari não apaga os dados depois de dias sem abrir.</p>
+      <p>Seus dados já ficam guardados na sua conta. O backup é uma cópia extra que fica com você, e a planilha abre no Excel ou no Google Planilhas.</p>
       <div class="acoes" style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn pri" type="button" data-acao="backup">Baixar backup</button>
         <button class="btn" type="button" data-acao="restaurar">Restaurar backup</button>
         <button class="btn" type="button" data-acao="csv">Exportar planilha (.csv)</button>
       </div></div>
     <div class="tit"><h3>Zona de perigo</h3></div>
-    <div class="card bloco"><p>Apaga todos os lançamentos, metas, limites e categorias deste navegador.</p>
+    <div class="card bloco"><p>Apaga todos os lançamentos, metas, limites e categorias da sua conta, em todos os aparelhos.</p>
       <div><button class="btn perigo" type="button" data-acao="apagar">Apagar tudo</button></div></div>
     <p class="dica" style="margin-top:18px;text-align:center">${S.tx.length} lançamentos guardados · feito por <a href="../" style="color:var(--link)">luiz sarmento</a></p>`;
 }
@@ -385,10 +382,10 @@ function perguntar(o) {
     const cancel = document.createElement("button");
     cancel.type = "button"; cancel.className = "btn"; cancel.textContent = o.cancelar || "Cancelar";
     cancel.onclick = () => d.close("");
-    box.append(cancel);
+    if (o.cancelar !== false) box.append(cancel);
     for (const b of o.botoes) {
       const x = document.createElement("button");
-      x.type = "submit"; x.value = b.v; x.className = "btn " + (b.cls || "pri"); x.textContent = b.txt;
+      x.type = "submit"; x.value = b.v; x.className = "btn " + (b.cls ?? "pri"); x.textContent = b.txt;
       box.append(x);
     }
     d.returnValue = "";
@@ -596,7 +593,7 @@ $("#arquivo").addEventListener("change", async e => {
   let d;
   try { d = JSON.parse(await f.text()); } catch (err) { aviso("Esse arquivo não é um backup válido."); return; }
   if (!d || !Array.isArray(d.tx) || !d.cats) { aviso("Esse arquivo não é um backup deste app."); return; }
-  const r = await perguntar({ titulo: "Restaurar backup?", msg: `O arquivo tem ${d.tx.length} lançamentos e ${(d.metas || []).length} metas. Os dados atuais deste navegador serão substituídos.`,
+  const r = await perguntar({ titulo: "Restaurar backup?", msg: `O arquivo tem ${d.tx.length} lançamentos e ${(d.metas || []).length} metas. Os dados atuais da sua conta serão substituídos.`,
     botoes: [{ v: "ok", txt: "Substituir dados", cls: "perigo" }] });
   if (!r) return;
   S = migrar(d); salvar(); irAba("resumo");
@@ -663,11 +660,21 @@ document.addEventListener("click", async e => {
       salvar(); render(); aviso("Categoria excluída.");
       break;
     }
+    case "sincronizar": Nuvem.sincronizar(); aviso("Sincronizando…"); break;
+    case "sair": {
+      if (Nuvem.pendente) {
+        const r = await perguntar({ titulo: "Sair da conta?", msg: "Algumas mudanças ainda não subiram para a nuvem (sem internet?). Se sair agora, elas se perdem.",
+          botoes: [{ v: "ok", txt: "Sair mesmo assim", cls: "perigo" }] });
+        if (!r) break;
+      }
+      Nuvem.sair();
+      break;
+    }
     case "backup": backup(); break;
     case "restaurar": $("#arquivo").click(); break;
     case "csv": csv(); break;
     case "apagar": {
-      const r = await perguntar({ titulo: "Apagar tudo?", msg: `Isso apaga ${S.tx.length} lançamentos, ${S.metas.length} metas, limites e categorias deste navegador. Não dá para desfazer, a não ser com um backup.`,
+      const r = await perguntar({ titulo: "Apagar tudo?", msg: `Isso apaga ${S.tx.length} lançamentos, ${S.metas.length} metas, limites e categorias da sua conta, em todos os aparelhos. Não dá para desfazer, a não ser com um backup.`,
         botoes: [{ v: "ok", txt: "Apagar tudo", cls: "perigo" }] });
       if (!r) break;
       S = padrao(); salvar(); irAba("resumo"); aviso("Tudo apagado.");
@@ -700,8 +707,13 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") { mes = somaMes(mes, 1); render(); }
 });
 
-/* outra aba do navegador mudou os dados */
-window.addEventListener("storage", e => { if (e.key === CHAVE) { S = carregar(); render(); } });
-
 irAba("resumo");
+Nuvem.iniciar({
+  obter: () => S,
+  aplicar: d => { S = migrar(d); document.body.classList.remove("carregando"); render(); },
+  status: (estado, texto) => {
+    const el = $("#nuvem"); el.dataset.estado = estado; el.title = texto; el.setAttribute("aria-label", texto);
+  },
+  perguntar, aviso
+}).then(() => { document.body.classList.remove("carregando"); render(); });
 })();

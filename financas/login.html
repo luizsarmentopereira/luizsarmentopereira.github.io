@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://crzypxbvfdxutextopbr.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Entrar · Finanças</title>
+<link rel="preload" href="../fontes/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/dm-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fontes/fontes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../marca/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="theme-color" content="#f3ead8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131419" media="(prefers-color-scheme: dark)">
+<script src="../inicio.js"></script>
+</head>
+<body style="padding-bottom:0">
+<header class="top">
+ <div class="wrap hd">
+  <div class="logo">
+   <svg viewBox="0 0 4 4" aria-hidden="true"><rect width="1" height="4" fill="#f26a1b"/><rect x="1" width="1" height="4" fill="#ffb81c"/><rect x="2" width="1" height="4" fill="#d93a26"/><rect x="3" width="1" height="4" fill="#2a9d8f"/></svg>
+   finanças
+  </div>
+ </div>
+ <div class="listras"></div>
+</header>
+
+<main class="wrap entrada" id="conteudo">
+ <div class="card">
+
+  <!-- entrar -->
+  <form id="v-entrar" novalidate>
+   <h1>Entrar</h1>
+   <p class="sub">Use sua conta para ver suas finanças em qualquer aparelho.</p>
+   <div class="campo"><label for="e-email">E-mail</label><input id="e-email" type="email" autocomplete="username" inputmode="email" required></div>
+   <div class="campo"><label for="e-senha">Senha</label>
+    <div class="senha"><input id="e-senha" type="password" autocomplete="current-password" required><button class="ver" type="button" data-ver="e-senha">Mostrar</button></div></div>
+   <button class="btn pri" type="submit">Entrar</button>
+   <div class="links"><button class="lnk" type="button" data-ir="esqueci">Esqueci minha senha</button><button class="lnk" type="button" data-ir="criar">Criar conta</button></div>
+  </form>
+
+  <!-- criar conta -->
+  <form id="v-criar" novalidate hidden>
+   <h1>Criar conta</h1>
+   <p class="sub">Leva um minuto. Depois é só confirmar o e-mail.</p>
+   <div class="campo"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="username" inputmode="email" required></div>
+   <div class="campo"><label for="c-senha">Senha (mínimo 8 caracteres)</label>
+    <div class="senha"><input id="c-senha" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button class="ver" type="button" data-ver="c-senha">Mostrar</button></div></div>
+   <div class="campo"><label for="c-senha2">Repita a senha</label><input id="c-senha2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+   <button class="btn pri" type="submit">Criar conta</button>
+   <div class="links"><span></span><button class="lnk" type="button" data-ir="entrar">Já tenho conta</button></div>
+  </form>
+
+  <!-- esqueci a senha -->
+  <form id="v-esqueci" novalidate hidden>
+   <h1>Esqueci a senha</h1>
+   <p class="sub">Digite o seu e-mail. Vamos enviar um link para você criar uma senha nova.</p>
+   <div class="campo"><label for="r-email">E-mail</label><input id="r-email" type="email" autocomplete="username" inputmode="email" required></div>
+   <button class="btn pri" type="submit">Enviar link</button>
+   <div class="links"><span></span><button class="lnk" type="button" data-ir="entrar">Voltar para o login</button></div>
+  </form>
+
+  <!-- senha nova (chega pelo link do e-mail) -->
+  <form id="v-nova" novalidate hidden>
+   <h1>Criar senha nova</h1>
+   <p class="sub">Escolha a nova senha da sua conta.</p>
+   <div class="campo"><label for="n-senha">Nova senha (mínimo 8 caracteres)</label>
+    <div class="senha"><input id="n-senha" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button class="ver" type="button" data-ver="n-senha">Mostrar</button></div></div>
+   <div class="campo"><label for="n-senha2">Repita a nova senha</label><input id="n-senha2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+   <button class="btn pri" type="submit">Salvar e entrar</button>
+  </form>
+
+  <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
+ </div>
+ <p class="rodape-entrada">Seus dados ficam na sua conta. Só você tem acesso a eles pelo app.</p>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="nuvem.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

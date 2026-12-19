@@ -168,3 +168,28 @@ dialog h3{font-size:21px;margin-bottom:14px;padding-right:40px}
 .toast{position:fixed;left:50%;bottom:calc(144px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--graf);color:var(--cream);padding:10px 16px;border-radius:4px;font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:calc(100vw - 32px);border:1.5px solid var(--y)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast button{background:none;border:0;color:var(--y);font-weight:700;margin-left:10px;pointer-events:auto;text-decoration:underline}
+
+/* conta e nuvem */
+.carregando main,.carregando .fab{visibility:hidden}
+.nuvem svg .ok{opacity:0}
+.nuvem[data-estado=ok]{color:var(--in)}.nuvem[data-estado=ok] svg .ok{opacity:1}
+.nuvem[data-estado=salvando]{color:var(--y);animation:pisca 1.2s ease-in-out infinite}
+.nuvem[data-estado=offline]{color:var(--mute)}
+.nuvem[data-estado=erro]{color:var(--out)}
+@keyframes pisca{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.nuvem[data-estado=salvando]{animation:none}}
+
+/* página de login */
+.entrada{min-height:calc(100dvh - 120px);display:grid;place-items:center;padding-block:28px 60px}
+.entrada .card{width:min(420px,100%);padding:24px 22px}
+.entrada h1{font-size:28px;margin-bottom:6px}
+.entrada .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.entrada .btn.pri{width:100%;min-height:48px;font-size:16px;margin-top:4px}
+.entrada .links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:14.5px}
+.lnk{background:none;border:0;padding:0;color:var(--link);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.msg{margin:14px 0 0;padding:10px 12px;border-radius:4px;font-size:14.5px;border:1.5px solid var(--edge)}
+.msg.ok{background:color-mix(in srgb,var(--g) 16%,var(--card))}
+.msg.erro{background:color-mix(in srgb,var(--r) 14%,var(--card))}
+.senha{position:relative}.senha input{padding-right:84px}
+.senha .ver{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--link);font-weight:700;font-size:13.5px;padding:6px 8px}
+.rodape-entrada{text-align:center;color:var(--mute);font-size:13.5px;margin-top:16px}
