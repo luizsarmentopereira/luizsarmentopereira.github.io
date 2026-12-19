@@ -165,7 +165,7 @@ function txItem(t) {
   return `<li class="tx${t.pago ? "" : " pend"}">
     <button type="button" class="ab" data-acao="editar" data-id="${esc(t.id)}" aria-label="Editar ${esc(nome)}">
       <span class="ico" style="--c:${c.cor}" aria-hidden="true">${esc(c.nome[0] || "?")}</span>
-      <span class="txt"><b>${esc(nome)}</b><small>${esc(c.nome)}${serie}${t.pago ? "" : ` · ${t.tipo === "in" ? "a receber" : "a pagar"}`}</small></span>
+      <span class="txt"><b>${esc(nome)}</b><small>${esc(c.nome)}${serie}${t.pago ? "" : ` · ${t.tipo === "in" ? "a receber" : "a pagar"}`}</small>${t.obs ? `<small class="obs">${esc(t.obs)}</small>` : ""}</span>
     </button>
     <span class="val num ${t.tipo === "in" ? "pos" : "neg"}">${t.tipo === "in" ? "+" : "−"}${R(t.valor)}</span>
     <button type="button" class="chk" data-acao="pago" data-id="${esc(t.id)}" aria-pressed="${t.pago}" aria-label="${rot}" title="${rot}">✓</button>
@@ -287,7 +287,7 @@ function rLista() {
   let l = doMes(mes).filter(t => {
     if (filtro.tipo === "pend" && t.pago) return false;
     if ((filtro.tipo === "in" || filtro.tipo === "out") && t.tipo !== filtro.tipo) return false;
-    if (q && !`${t.desc} ${cat(t.cat).nome}`.toLowerCase().includes(q)) return false;
+    if (q && !`${t.desc} ${cat(t.cat).nome} ${t.obs || ""}`.toLowerCase().includes(q)) return false;
     return true;
   });
   ordenar(l);
@@ -517,6 +517,7 @@ function abrirTx(t) {
     fTx.desc.value = t.desc;
     fTx.data.value = t.data;
     fTx.pago.checked = t.pago;
+    fTx.obs.value = t.obs || "";
   } else {
     const h = hoje();
     fTx.data.value = mes === mesDe(h) ? h : `${mes}-${p2(Math.min(Number(h.slice(8)), ultimoDia(mes)))}`;
@@ -543,7 +544,7 @@ fTx.addEventListener("submit", async e => {
   if (!(valor > 0)) { aviso("Digite um valor maior que zero."); fTx.valor.focus(); return; }
   const data = fTx.data.value;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { aviso("Escolha uma data."); fTx.data.focus(); return; }
-  const base = { tipo: tipoTx(), valor, desc: fTx.desc.value.trim().slice(0, 80), cat: fTx.cat.value, data, pago: fTx.pago.checked };
+  const base = { tipo: tipoTx(), valor, desc: fTx.desc.value.trim().slice(0, 80), cat: fTx.cat.value, data, pago: fTx.pago.checked, obs: fTx.obs.value.trim().slice(0, 140) };
 
   if (editando) {
     const t = editando;
@@ -723,11 +724,11 @@ async function backup() {
 }
 function csv() {
   const c = s => `"${String(s).replace(/"/g, '""')}"`;
-  const linhas = [["Data", "Tipo", "Descrição", "Categoria", "Valor", "Situação", "Parcela"].join(";")];
+  const linhas = [["Data", "Tipo", "Descrição", "Categoria", "Valor", "Situação", "Parcela", "Observação"].join(";")];
   for (const t of [...S.tx].sort((a, b) => a.data.localeCompare(b.data)))
     linhas.push([dataCurta(t.data) + "/" + t.data.slice(0, 4), t.tipo === "in" ? "Receita" : "Despesa", c(t.desc), c(cat(t.cat).nome),
       (t.tipo === "in" ? t.valor : -t.valor).toFixed(2).replace(".", ","), t.pago ? (t.tipo === "in" ? "Recebido" : "Pago") : "Pendente",
-      t.serie ? (t.serie.tipo === "parc" ? `${t.serie.i}/${t.serie.n}` : "Fixo") : ""].join(";"));
+      t.serie ? (t.serie.tipo === "parc" ? `${t.serie.i}/${t.serie.n}` : "Fixo") : "", c(t.obs || "")].join(";"));
   entregar(`financas-${hoje()}.csv`, "\ufeff" + linhas.join("\r\n"), "text/csv");
 }
 $("#arquivo").addEventListener("change", async e => {
