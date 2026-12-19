@@ -2,6 +2,7 @@
    e numa cópia local por conta, para abrir rápido e funcionar sem internet. */
 "use strict";
 (() => {
+const COR_VESTUARIO = "#e0559a";
 const CORES = ["#f26a1b","#ffb81c","#d93a26","#2a9d8f","#3d6fb6","#8a5cb8","#6b8e23","#c2577a","#a07a4a","#5e6472"];
 const $ = (s, el = document) => el.querySelector(s);
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -80,10 +81,12 @@ function mascaraMoeda(inp, ev) {
 /* ---------- dados ---------- */
 function padrao() {
   const c = (nome, i) => ({ id: uid(), nome, cor: CORES[i % CORES.length] });
+  const out = ["Moradia", "Alimentação", "Transporte", "Saúde", "Educação", "Lazer", "Compras", "Assinaturas", "Contas", "Outros"].map(c);
+  out.splice(7, 0, { id: uid(), nome: "Vestuário", cor: COR_VESTUARIO });
   return {
-    v: 1, saldoInicial: 0, ultimoBackup: null, config: { poupanca: 10 },
+    v: 1, saldoInicial: 0, ultimoBackup: null, config: { poupanca: 10, migr: ["vestuario"] },
     cats: {
-      out: ["Moradia", "Alimentação", "Transporte", "Saúde", "Educação", "Lazer", "Compras", "Assinaturas", "Contas", "Outros"].map(c),
+      out,
       in: ["Salário", "Freelas e projetos", "Bolsa e auxílios", "Investimentos", "Outros"].map((n, i) => c(n, i + 3))
     },
     tx: [], orc: {}, metas: [], fixos: []
@@ -94,13 +97,21 @@ function migrar(d) {
   if (!d || typeof d !== "object") return p;
   const cats = l => Array.isArray(l) && l.length ? l.filter(c => c && c.id).map(c => ({ id: String(c.id), nome: String(c.nome || "Sem nome").slice(0, 30), cor: corOk(c.cor), ...(c.transf ? { transf: true } : {}) })) : null;
   // toda conta tem uma categoria "Transferências" de cada lado (id fixo, para não duplicar entre aparelhos)
+  // categorias novas da plataforma entram uma vez em contas antigas (se a pessoa excluir depois, não volta)
+  const migr = Array.isArray(d.config?.migr) ? d.config.migr.filter(x => typeof x === "string") : [];
+  const comVestuario = l => {
+    if (migr.includes("vestuario") || l.some(c => /vestu/i.test(c.nome))) return l;
+    const i = l.findIndex(c => /^compras$/i.test(c.nome)), novo = [...l];
+    novo.splice(i >= 0 ? i + 1 : Math.max(0, novo.findIndex(c => /^outr/i.test(c.nome))), 0, { id: "cat-vestuario", nome: "Vestuário", cor: COR_VESTUARIO });
+    return novo;
+  };
   const comTransf = (l, tipo) => l.some(c => c.transf) ? l : [...l, { id: "transf-" + tipo, nome: "Transferências", cor: "#9a968c", transf: true }];
   return {
     v: 1,
     saldoInicial: Number(d.saldoInicial) || 0,
     ultimoBackup: d.ultimoBackup || null,
-    cats: { out: comTransf(cats(d.cats?.out) || p.cats.out, "out"), in: comTransf(cats(d.cats?.in) || p.cats.in, "in") },
-    config: { poupanca: Math.min(80, Math.max(0, Number(d.config?.poupanca ?? 10) || 0)) },
+    cats: { out: comVestuario(comTransf(cats(d.cats?.out) || p.cats.out, "out")), in: comTransf(cats(d.cats?.in) || p.cats.in, "in") },
+    config: { poupanca: Math.min(80, Math.max(0, Number(d.config?.poupanca ?? 10) || 0)), migr: [...new Set([...migr, "vestuario"])] },
     tx: Array.isArray(d.tx) ? d.tx.filter(t => t && t.id && /^\d{4}-\d{2}-\d{2}$/.test(t.data) && Number.isFinite(Number(t.valor)))
       .map(t => ({ ...t, valor: Number(t.valor), tipo: t.tipo === "in" ? "in" : "out", desc: String(t.desc || "").slice(0, 80), pago: !!t.pago })) : [],
     orc: d.orc && typeof d.orc === "object" ? d.orc : {},
