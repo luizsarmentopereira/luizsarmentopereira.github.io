@@ -53,7 +53,29 @@ function num(v) {
   const n = Number(s);
   return Number.isFinite(n) ? n : NaN;
 }
-const paraCampo = n => n ? String(r2(n)).replace(".", ",") : "";
+const milhar = d => d.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+function paraCampo(n) {
+  if (!n) return "";
+  const [i, d] = Math.abs(r2(n)).toFixed(2).split(".");
+  return (n < 0 ? "-" : "") + milhar(i) + (d === "00" ? "" : "," + d);
+}
+/* coloca os pontos de milhar enquanto a pessoa digita (1500 vira 1.500; vírgula para centavos) */
+function mascaraMoeda(inp, ev) {
+  let v = inp.value, pos = inp.selectionStart ?? v.length;
+  if (ev && ev.data === "." && !v.slice(0, pos - 1).includes(",")) { v = v.slice(0, pos - 1) + "," + v.slice(pos); } // teclado com ponto decimal
+  const neg = inp.dataset.moeda === "neg" && /^\s*-/.test(v);
+  const antes = v.slice(0, pos).replace(/[^\d,]/g, "").length;
+  const limpo = v.replace(/[^\d,]/g, ""), virg = limpo.indexOf(",");
+  let int = (virg >= 0 ? limpo.slice(0, virg) : limpo).replace(/^0+(?=\d)/, "");
+  const dec = virg >= 0 ? limpo.slice(virg + 1).replace(/,/g, "").slice(0, 2) : null;
+  if (!int && dec !== null) int = "0";
+  const novo = (neg ? "-" : "") + milhar(int.slice(0, 12)) + (dec !== null ? "," + dec : "");
+  if (novo === inp.value) return;
+  inp.value = novo;
+  let n = 0, p = neg ? 1 : 0;
+  while (p < novo.length && n < antes) { if (/[\d,]/.test(novo[p])) n++; p++; }
+  if (document.activeElement === inp) inp.setSelectionRange(p, p);
+}
 
 /* ---------- dados ---------- */
 function padrao() {
@@ -64,7 +86,7 @@ function padrao() {
       out: ["Moradia", "Alimentação", "Transporte", "Saúde", "Educação", "Lazer", "Compras", "Assinaturas", "Contas", "Outros"].map(c),
       in: ["Salário", "Freelas e projetos", "Bolsa e auxílios", "Investimentos", "Outros"].map((n, i) => c(n, i + 3))
     },
-    tx: [], orc: {}, metas: []
+    tx: [], orc: {}, metas: [], fixos: []
   };
 }
 function migrar(d) {
@@ -79,7 +101,11 @@ function migrar(d) {
     tx: Array.isArray(d.tx) ? d.tx.filter(t => t && t.id && /^\d{4}-\d{2}-\d{2}$/.test(t.data) && Number.isFinite(Number(t.valor)))
       .map(t => ({ ...t, valor: Number(t.valor), tipo: t.tipo === "in" ? "in" : "out", desc: String(t.desc || "").slice(0, 80), pago: !!t.pago })) : [],
     orc: d.orc && typeof d.orc === "object" ? d.orc : {},
-    metas: Array.isArray(d.metas) ? d.metas.filter(m => m && m.id) : []
+    metas: Array.isArray(d.metas) ? d.metas.filter(m => m && m.id) : [],
+    fixos: Array.isArray(d.fixos) ? d.fixos.filter(f => f && f.id && Number.isFinite(Number(f.valor)) && /^\d{4}-\d{2}$/.test(f.inicio))
+      .map(f => ({ ...f, grupo: ["salario", "extra", "gasto"].includes(f.grupo) ? f.grupo : "gasto", valor: Number(f.valor),
+        desc: String(f.desc || "").slice(0, 60), dia: Math.min(31, Math.max(1, parseInt(f.dia, 10) || 1)),
+        fim: /^\d{4}-\d{2}$/.test(f.fim) ? f.fim : "", pulados: Array.isArray(f.pulados) ? f.pulados : [] })) : []
   };
 }
 let S = padrao();
@@ -101,6 +127,30 @@ function totais(l) {
 const saldoAte = k => S.tx.reduce((s, t) => mesDe(t.data) <= k ? s + (t.tipo === "in" ? t.valor : -t.valor) : s, S.saldoInicial);
 const ordenar = l => l.sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0));
 
+/* ---------- salário, extras e gastos fixos: viram lançamentos pendentes sozinhos, mês a mês ---------- */
+const GRUPOS = {
+  salario: { nome: "Salário", novo: "Novo salário", ph: "Ex.: salário, estágio", tipo: "in", catPadrao: /sal[aá]rio/i, dia: 5 },
+  extra: { nome: "Extras", novo: "Nova renda extra", ph: "Ex.: freela fixo, bolsa, aluguel recebido", tipo: "in", catPadrao: /freela|extra|bolsa/i, dia: 10 },
+  gasto: { nome: "Gastos fixos", novo: "Novo gasto fixo", ph: "Ex.: aluguel, internet, academia", tipo: "out", catPadrao: /moradia|contas/i, dia: 10 }
+};
+const tipoFixo = f => GRUPOS[f.grupo].tipo;
+const fixoAtivo = (f, k) => f.inicio <= k && (!f.fim || k <= f.fim);
+const idFixo = (f, k) => `fx-${f.id}-${k}`;
+function gerarFixos(ate) {
+  let novos = 0;
+  const existe = new Set(S.tx.map(t => t.id)), agora = Date.now();
+  for (const f of S.fixos) {
+    const limite = f.fim && f.fim < ate ? f.fim : ate;
+    for (let k = f.inicio, voltas = 0; k <= limite && voltas < 240; k = somaMes(k, 1), voltas++) {
+      if (existe.has(idFixo(f, k)) || f.pulados.includes(k)) continue;
+      S.tx.push({ id: idFixo(f, k), tipo: tipoFixo(f), valor: f.valor, desc: f.desc, cat: f.cat, data: `${k}-${p2(Math.min(f.dia, ultimoDia(k)))}`,
+        pago: false, fixo: f.id, criado: agora + novos });
+      novos++;
+    }
+  }
+  return novos;
+}
+
 /* ---------- estado da tela ---------- */
 let mes = mesDe(hoje());
 let aba = "resumo";
@@ -109,7 +159,8 @@ const filtro = { q: "", tipo: "todos" };
 /* ---------- pedaços de interface ---------- */
 function txItem(t) {
   const c = cat(t.cat), nome = t.desc || c.nome;
-  const serie = t.serie ? (t.serie.tipo === "parc" ? `<span class="tag p">${t.serie.i}/${t.serie.n}</span>` : `<span class="tag">fixo</span>`) : "";
+  const serie = t.serie ? (t.serie.tipo === "parc" ? `<span class="tag p">${t.serie.i}/${t.serie.n}</span>` : `<span class="tag">fixo</span>`)
+    : t.fixo && S.fixos.some(f => f.id === t.fixo) ? `<span class="tag">todo mês</span>` : "";
   const rot = t.tipo === "in" ? (t.pago ? "Recebido" : "Marcar como recebido") : (t.pago ? "Pago" : "Marcar como pago");
   return `<li class="tx${t.pago ? "" : " pend"}">
     <button type="button" class="ab" data-acao="editar" data-id="${esc(t.id)}" aria-label="Editar ${esc(nome)}">
@@ -165,9 +216,10 @@ function rResumo() {
   if (!S.tx.length) {
     el.innerHTML = `<div class="card vazio" style="padding:34px 18px">
       <b>Comece pelo primeiro lançamento</b>
-      Registre o que entra e o que sai. Contas fixas e compras parceladas se repetem sozinhas nos próximos meses.
+      Cadastre seu salário, extras e gastos fixos uma vez e eles aparecem sozinhos todo mês. O resto você lança quando acontecer.
       <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="btn pri" type="button" data-acao="novo">+ Fazer o primeiro lançamento</button>
+        <button class="btn pri" type="button" data-aba="orcamento">Cadastrar salário e gastos fixos</button>
+        <button class="btn" type="button" data-acao="novo">+ Lançamento avulso</button>
         <button class="btn" type="button" data-aba="ajustes">Restaurar um backup</button>
       </div></div>
       <p class="dica" style="text-align:center;margin-top:14px">Tudo fica salvo na sua conta e aparece em qualquer aparelho em que você entrar.</p>`;
@@ -262,7 +314,7 @@ function rOrcamento() {
   const totLim = S.cats.out.reduce((s, c) => s + (Number(S.orc[c.id]) || 0), 0);
   const totG = S.cats.out.filter(c => Number(S.orc[c.id])).reduce((s, c) => s + gasto(c.id), 0);
   const pct = totLim ? Math.min(100, totG / totLim * 100) : 0;
-  let h = `<div class="tit"><h3>Limite de gastos</h3><small>vale para todo mês</small></div>`;
+  let h = rFixos() + `<div class="tit" style="margin-top:34px"><h3>Limite de gastos</h3><small>vale para todo mês</small></div>`;
   if (totLim) h += `<div class="card item" style="margin-bottom:14px"><header><b>Total orçado</b><span class="num">${R(totG)} de ${R(totLim)}</span></header>
     <div class="barra ${totG > totLim ? "estouro" : totG >= totLim * .8 ? "alerta" : ""}"><i style="width:${pct}%"></i></div>
     <p>${totG > totLim ? `Passou ${R(totG - totLim)} do total orçado.` : `Ainda pode gastar ${R(totLim - totG)} nas categorias com limite.`}</p></div>`;
@@ -277,6 +329,33 @@ function rOrcamento() {
       <div class="acoes"><button class="btn peq" type="button" data-acao="orc" data-id="${esc(c.id)}">${lim ? "Alterar limite" : "Definir limite"}</button></div></div>`;
   }).join("") + `</div>`;
   el.innerHTML = h;
+}
+
+function rFixos() {
+  const ativos = S.fixos.filter(f => fixoAtivo(f, mes));
+  const soma = g => ativos.filter(f => f.grupo === g).reduce((s, f) => s + f.valor, 0);
+  const renda = soma("salario") + soma("extra"), fixos = soma("gasto"), sobra = renda - fixos;
+  let h = `<div class="tit"><h3>Todo mês</h3><small>entra sozinho nos lançamentos</small></div>
+    <div class="card grid tres" style="margin-bottom:6px">
+      <div><small class="rot">Renda fixa</small><b class="num pos">${R(renda)}</b></div>
+      <div><small class="rot">Gastos fixos</small><b class="num neg">${R(fixos)}</b></div>
+      <div><small class="rot">Sobra para o resto</small><b class="num ${sobra < 0 ? "neg" : ""}">${R(sobra)}</b></div>
+    </div>`;
+  if (renda > 0) h += `<p class="dica" style="margin:0 0 4px">Os gastos fixos levam ${Math.round(fixos / renda * 100)}% da sua renda fixa${sobra > 0 ? `. Sobram ${R(sobra)} para mercado, lazer e o que mais vier.` : "."}</p>`;
+  for (const [g, G] of Object.entries(GRUPOS)) {
+    const lista = S.fixos.filter(f => f.grupo === g).sort((a, b) => fixoAtivo(b, mes) - fixoAtivo(a, mes) || b.valor - a.valor);
+    h += `<div class="tit" style="margin-top:18px"><h3 style="font-size:16px">${G.nome}</h3><button class="btn peq" type="button" data-acao="fixo-novo" data-v="${g}">+ Adicionar</button></div>`;
+    if (!lista.length) { h += `<p class="dica" style="margin:0">${g === "salario" ? "Cadastre o seu salário para ele entrar sozinho todo mês." : g === "extra" ? "Rendas que se repetem, como bolsa ou um freela mensal. Extra de um mês só? Use “Lançar”." : "Aluguel, internet, celular, assinaturas, academia…"}</p>`; continue; }
+    h += `<ul class="lista">` + lista.map(f => {
+      const c = cat(f.cat), ativo = fixoAtivo(f, mes);
+      const quando = !ativo ? (f.inicio > mes ? `começa em ${nomeMes(f.inicio).toLowerCase()}` : `terminou em ${nomeMes(f.fim).toLowerCase()}`) : `todo dia ${f.dia}${f.fim ? ` · até ${nomeMes(f.fim, true)}/${f.fim.slice(2, 4)}` : ""}`;
+      return `<li class="tx${ativo ? "" : " pend"}"><button type="button" class="ab" data-acao="fixo-editar" data-id="${esc(f.id)}" aria-label="Editar ${esc(f.desc || c.nome)}">
+        <span class="ico" style="--c:${c.cor}" aria-hidden="true">${esc((f.desc || c.nome)[0] || "?")}</span>
+        <span class="txt"><b>${esc(f.desc || c.nome)}</b><small>${esc(c.nome)} · ${esc(quando)}</small></span></button>
+        <span class="val num ${G.tipo === "in" ? "pos" : "neg"}">${R(f.valor)}</span></li>`;
+    }).join("") + `</ul>`;
+  }
+  return h;
 }
 
 function rMetas() {
@@ -320,7 +399,7 @@ function rAjustes() {
       <button class="btn" type="button" data-acao="sair">Sair da conta</button></div></div>
     <div class="tit"><h3>Saldo inicial</h3></div>
     <div class="card bloco"><p>Quanto você tinha em conta antes de começar a usar. Entra no saldo acumulado.</p>
-      <div><label for="saldo-ini" class="sr">Saldo inicial</label><input id="saldo-ini" inputmode="decimal" value="${esc(paraCampo(S.saldoInicial))}" placeholder="0,00" style="max-width:220px"></div></div>
+      <div><label for="saldo-ini" class="sr">Saldo inicial</label><input id="saldo-ini" inputmode="decimal" data-moeda="neg" value="${esc(paraCampo(S.saldoInicial))}" placeholder="0,00" style="max-width:220px"></div></div>
     <div class="grid duas">
       <div><div class="tit"><h3>Categorias de despesa</h3></div><div class="card">${lista("out")}</div></div>
       <div><div class="tit"><h3>Categorias de receita</h3></div><div class="card">${lista("in")}</div></div>
@@ -341,6 +420,7 @@ function rAjustes() {
 
 const RENDER = { resumo: rResumo, lancamentos: rLancamentos, orcamento: rOrcamento, metas: rMetas, ajustes: rAjustes };
 function render() {
+  if (S.fixos.length) { const agora = mesDe(hoje()); if (gerarFixos(mes > agora ? mes : agora)) salvar(); }
   $("#mes-nome").textContent = nomeMes(mes);
   $("#barra-mes").hidden = aba === "metas" || aba === "ajustes";
   $(".hoje").hidden = mes === mesDe(hoje());
@@ -411,7 +491,7 @@ function dicaRep() {
   $("#tx-vezes-c label").textContent = rep === "parc" ? "Parcelas" : "Quantos meses";
   const dica = $("#tx-rep-dica");
   dica.hidden = rep === "nao";
-  if (rep === "fixo") dica.textContent = `Cria o mesmo lançamento em ${n} meses seguidos, a partir da data escolhida.`;
+  if (rep === "fixo") dica.textContent = `Cria o mesmo lançamento em ${n} meses seguidos. Para salário e contas sem data para acabar, use Orçamento → Todo mês.`;
   if (rep === "parc") dica.textContent = v > 0 ? `${n} parcelas de ${R(v / n)} (valor total ${R(v)}).` : `Digite o valor total da compra. Ele será dividido em ${n} parcelas.`;
 }
 function sugestoes() {
@@ -514,9 +594,72 @@ $("#tx-excluir").addEventListener("click", async () => {
     if (r.v === "todos") ids = [t.id, ...proximos.map(x => x.id)];
   }
   const antes = S.tx.slice();
+  for (const x of S.tx) if (ids.includes(x.id) && x.fixo) { const f = S.fixos.find(f => f.id === x.fixo); if (f && !f.pulados.includes(x.id.slice(-7))) f.pulados.push(x.id.slice(-7)); }
   S.tx = S.tx.filter(x => !ids.includes(x.id));
   salvar(); render();
   aviso(ids.length > 1 ? `${ids.length} lançamentos excluídos.` : "Lançamento excluído.", () => { S.tx = antes; salvar(); render(); });
+});
+
+/* ---------- salário, extras e gastos fixos ---------- */
+const fFixo = $("#form-fixo"), dFixo = $("#dlg-fixo");
+let fixoEd = null, fixoGrupo = "gasto";
+function abrirFixo(grupo, f) {
+  fixoEd = f || null; fixoGrupo = f ? f.grupo : grupo;
+  const G = GRUPOS[fixoGrupo];
+  fFixo.reset();
+  $("#fixo-tit").textContent = f ? { salario: "Editar salário", extra: "Editar renda extra", gasto: "Editar gasto fixo" }[fixoGrupo] : G.novo;
+  $("#fixo-excluir").hidden = !f;
+  fFixo.desc.placeholder = G.ph;
+  const cats = S.cats[G.tipo];
+  fFixo.cat.innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join("");
+  if (f) {
+    fFixo.desc.value = f.desc; fFixo.valor.value = paraCampo(f.valor); fFixo.cat.value = f.cat;
+    fFixo.dia.value = f.dia; fFixo.inicio.value = f.inicio; fFixo.fim.value = f.fim || "";
+  } else {
+    fFixo.cat.value = (cats.find(c => G.catPadrao.test(c.nome)) || cats[0]).id;
+    fFixo.dia.value = G.dia; fFixo.inicio.value = mes;
+  }
+  $("#fixo-dica").textContent = G.tipo === "in"
+    ? "Entra todo mês como receita “a receber”. Toque no ✓ quando o dinheiro cair."
+    : "Entra todo mês como despesa “a pagar”. Toque no ✓ quando pagar.";
+  dFixo.showModal();
+  setTimeout(() => (f ? fFixo.valor : fFixo.desc).focus(), 50);
+}
+fFixo.addEventListener("submit", e => {
+  e.preventDefault();
+  const G = GRUPOS[fixoGrupo];
+  const valor = r2(num(fFixo.valor.value)), dia = parseInt(fFixo.dia.value, 10);
+  const inicio = fFixo.inicio.value, fim = fFixo.fim.value || "";
+  if (!(valor > 0)) { aviso("Digite um valor maior que zero."); fFixo.valor.focus(); return; }
+  if (!(dia >= 1 && dia <= 31)) { aviso("O dia precisa ser entre 1 e 31."); fFixo.dia.focus(); return; }
+  if (!/^\d{4}-\d{2}$/.test(inicio)) { aviso("Escolha o mês em que começa."); fFixo.inicio.focus(); return; }
+  if (fim && fim < inicio) { aviso("O mês final precisa ser depois do início."); fFixo.fim.focus(); return; }
+  const dados = { desc: fFixo.desc.value.trim().slice(0, 60), valor, cat: fFixo.cat.value, dia, inicio, fim };
+  let f = fixoEd;
+  if (f) {
+    Object.assign(f, dados);
+    // pendentes acompanham a mudança; os já pagos ficam como estão (histórico)
+    S.tx = S.tx.filter(t => !(t.fixo === f.id && !t.pago && !fixoAtivo(f, mesDe(t.data))));
+    for (const t of S.tx) if (t.fixo === f.id && !t.pago) Object.assign(t, { valor, desc: dados.desc, cat: dados.cat, data: `${mesDe(t.data)}-${p2(Math.min(dia, ultimoDia(mesDe(t.data))))}` });
+  } else {
+    f = { id: uid(), grupo: fixoGrupo, ...dados, pulados: [] };
+    S.fixos.push(f);
+  }
+  salvar(); dFixo.close(); render();
+  aviso(fixoEd ? "Atualizado. Os lançamentos pendentes já mudaram." : `${G.nome === "Salário" ? "Salário" : G.tipo === "in" ? "Renda extra" : "Gasto fixo"} cadastrado. Ele entra sozinho todo mês.`);
+});
+$("#fixo-excluir").addEventListener("click", async () => {
+  const f = fixoEd; if (!f) return;
+  dFixo.close();
+  const agora = mesDe(hoje());
+  const r = await perguntar({ titulo: `Excluir “${f.desc || cat(f.cat).nome}”?`, msg: "Ele para de entrar nos próximos meses. Os lançamentos já pagos continuam no histórico; os pendentes deste mês em diante saem.",
+    botoes: [{ v: "ok", txt: "Excluir", cls: "perigo" }] });
+  if (!r) return;
+  const antesTx = S.tx.slice(), antesFixos = S.fixos.slice();
+  S.tx = S.tx.filter(t => !(t.fixo === f.id && !t.pago && mesDe(t.data) >= agora));
+  S.fixos = S.fixos.filter(x => x !== f);
+  salvar(); render();
+  aviso("Excluído.", () => { S.tx = antesTx; S.fixos = antesFixos; salvar(); render(); });
 });
 
 /* ---------- metas ---------- */
@@ -635,6 +778,8 @@ document.addEventListener("click", async e => {
       salvar(); render(); aviso(n ? "Limite salvo." : "Limite removido.");
       break;
     }
+    case "fixo-novo": abrirFixo(v); break;
+    case "fixo-editar": { const f = S.fixos.find(x => x.id === id); if (f) abrirFixo(f.grupo, f); break; }
     case "meta-nova": abrirMeta(); break;
     case "meta-editar": { const m = S.metas.find(x => x.id === id); if (m) abrirMeta(m); break; }
     case "meta-guardar": case "meta-retirar": { const m = S.metas.find(x => x.id === id); if (m) moverMeta(m, el.dataset.acao === "meta-guardar" ? 1 : -1); break; }
@@ -689,7 +834,10 @@ document.addEventListener("change", e => {
   else if (t.dataset.catCor) { const c = cat(t.dataset.catCor); if (c.id) { c.cor = corOk(t.value); salvar(); } }
   else if (t.id === "saldo-ini") { const n = t.value.trim() ? r2(num(t.value)) : 0; if (Number.isNaN(n)) { aviso("Valor inválido."); t.value = paraCampo(S.saldoInicial); return; } S.saldoInicial = n; salvar(); aviso("Saldo inicial salvo."); }
 });
-document.addEventListener("input", e => { if (e.target.id === "busca") { filtro.q = e.target.value; rLista(); } });
+document.addEventListener("input", e => {
+  if (e.target.id === "busca") { filtro.q = e.target.value; rLista(); }
+  if (e.target.dataset && "moeda" in e.target.dataset) mascaraMoeda(e.target, e);
+});
 
 /* tema, igual ao portfólio */
 $("#tema").addEventListener("click", () => {

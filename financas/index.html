@@ -11,7 +11,7 @@
 <link rel="preload" href="../fontes/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fontes/dm-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fontes/fontes.css">
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="estilo.css?v=4">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="../marca/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../marca/favicon-32.png">
@@ -74,7 +74,7 @@
   </div>
   <div class="campo valor">
    <label for="tx-valor">Valor (R$)</label>
-   <input id="tx-valor" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+   <input id="tx-valor" name="valor" inputmode="decimal" data-moeda autocomplete="off" placeholder="0,00" required>
   </div>
   <div class="campo">
    <label for="tx-desc">Descrição</label>
@@ -113,12 +113,36 @@
   <button class="icn fechar" type="button" data-fechar aria-label="Fechar">✕</button>
   <div class="campo"><label for="meta-nome">Nome</label><input id="meta-nome" name="nome" maxlength="60" placeholder="Ex.: reserva de emergência, notebook novo" required></div>
   <div class="linha">
-   <div class="campo"><label for="meta-alvo">Quanto quer juntar (R$)</label><input id="meta-alvo" name="alvo" inputmode="decimal" placeholder="0,00" required></div>
-   <div class="campo"><label for="meta-guard">Já guardado (R$)</label><input id="meta-guard" name="guardado" inputmode="decimal" placeholder="0,00"></div>
+   <div class="campo"><label for="meta-alvo">Quanto quer juntar (R$)</label><input id="meta-alvo" name="alvo" inputmode="decimal" data-moeda placeholder="0,00" required></div>
+   <div class="campo"><label for="meta-guard">Já guardado (R$)</label><input id="meta-guard" name="guardado" inputmode="decimal" data-moeda placeholder="0,00"></div>
   </div>
   <div class="campo"><label for="meta-prazo">Prazo (opcional)</label><input id="meta-prazo" name="prazo" type="month"></div>
   <div class="rodape">
    <button class="btn perigo" type="button" id="meta-excluir" hidden>Excluir</button>
+   <button class="btn" type="button" data-fechar>Cancelar</button>
+   <button class="btn pri" type="submit">Salvar</button>
+  </div>
+ </form>
+</dialog>
+
+<!-- salário, extras e gastos fixos -->
+<dialog id="dlg-fixo" aria-labelledby="fixo-tit">
+ <form method="dialog" id="form-fixo" novalidate>
+  <h3 id="fixo-tit">Novo gasto fixo</h3>
+  <button class="icn fechar" type="button" data-fechar aria-label="Fechar">✕</button>
+  <div class="campo"><label for="fixo-desc">Nome</label><input id="fixo-desc" name="desc" maxlength="60" autocomplete="off"></div>
+  <div class="campo valor"><label for="fixo-valor">Valor por mês (R$)</label><input id="fixo-valor" name="valor" inputmode="decimal" data-moeda autocomplete="off" placeholder="0,00" required></div>
+  <div class="linha">
+   <div class="campo"><label for="fixo-cat">Categoria</label><select id="fixo-cat" name="cat"></select></div>
+   <div class="campo" style="flex:0 0 96px"><label for="fixo-dia">Dia do mês</label><input id="fixo-dia" name="dia" type="number" min="1" max="31" inputmode="numeric" required></div>
+  </div>
+  <div class="linha">
+   <div class="campo"><label for="fixo-inicio">Começa em</label><input id="fixo-inicio" name="inicio" type="month" required></div>
+   <div class="campo"><label for="fixo-fim">Termina em (opcional)</label><input id="fixo-fim" name="fim" type="month"></div>
+  </div>
+  <p class="dica" id="fixo-dica" style="margin:-4px 0 14px"></p>
+  <div class="rodape">
+   <button class="btn perigo" type="button" id="fixo-excluir" hidden>Excluir</button>
    <button class="btn" type="button" data-fechar>Cancelar</button>
    <button class="btn pri" type="submit">Salvar</button>
   </div>
@@ -130,7 +154,7 @@
  <form method="dialog" id="form-ask" novalidate>
   <h3 id="ask-tit"></h3>
   <p id="ask-msg" class="dica" style="font-size:15px;margin:-6px 0 14px"></p>
-  <div class="campo" id="ask-campo" hidden><label for="ask-input" id="ask-label"></label><input id="ask-input" inputmode="decimal" autocomplete="off"></div>
+  <div class="campo" id="ask-campo" hidden><label for="ask-input" id="ask-label"></label><input id="ask-input" inputmode="decimal" data-moeda autocomplete="off"></div>
   <div class="rodape" id="ask-botoes"></div>
  </form>
 </dialog>
@@ -138,7 +162,7 @@
 <input type="file" id="arquivo" accept=".json,application/json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="nuvem.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="nuvem.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

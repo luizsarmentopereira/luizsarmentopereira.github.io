@@ -53,7 +53,7 @@ window.Nuvem = (() => {
       ...b, ...a,
       saldoInicial: a.saldoInicial || b.saldoInicial || 0,
       cats: { out: porId(a.cats?.out, b.cats?.out), in: porId(a.cats?.in, b.cats?.in) },
-      tx: porId(a.tx, b.tx), metas: porId(a.metas, b.metas),
+      tx: porId(a.tx, b.tx), metas: porId(a.metas, b.metas), fixos: porId(a.fixos, b.fixos),
       orc: { ...(b.orc || {}), ...(a.orc || {}) }
     };
   }
