@@ -24,6 +24,8 @@ As telas do Sistema de Gestão Acadêmica (Faculdade IDE) em `capas/ide-*.jpg` u
 - `fontes/` — Chakra Petch e DM Sans hospedadas no próprio site (nenhuma chamada ao Google)
 - `briefing/` — questionário de identidade visual para clientes (luizsarmentopereira.github.io/briefing/). As perguntas e opções ficam em `briefing/dados.js`; o motor e o prompt gerado, em `briefing/app.js`. As respostas ficam só no navegador do cliente até ele enviar pelo WhatsApp, por e-mail ou baixar o arquivo `.md`.
 
+- `financas/` — organizador de finanças pessoais (luizsarmentopereira.github.io/financas/): receitas e despesas por mês, contas fixas e parcelas, orçamento por categoria, metas, backup em `.json` e exportação `.csv`. Tudo fica no `localStorage` do navegador (chave `financas-v1`); nada é enviado. Página com `noindex`. Código em `financas/app.js`, estilo em `financas/estilo.css`.
+
 ## Segurança
 
 A página tem uma Content Security Policy (meta no `<head>`) que só aceita scripts, estilos, fontes e imagens do próprio site. Não coloque `<script>` direto no HTML nem carregue arquivos de outros domínios: o navegador vai bloquear. Para algo novo, crie um `.js` na pasta e ajuste a política se precisar.

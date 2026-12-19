@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Finanças · luiz sarmento</title>
+<meta name="description" content="Organizador de finanças pessoais: receitas, despesas, orçamento por categoria e metas. Os dados ficam só neste navegador.">
+<link rel="preload" href="../fontes/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/dm-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fontes/fontes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../marca/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../marca/favicon-32.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="theme-color" content="#f3ead8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131419" media="(prefers-color-scheme: dark)">
+<script src="../inicio.js"></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="top">
+ <div class="wrap hd">
+  <div class="logo">
+   <svg viewBox="0 0 4 4" aria-hidden="true"><rect width="1" height="4" fill="#f26a1b"/><rect x="1" width="1" height="4" fill="#ffb81c"/><rect x="2" width="1" height="4" fill="#d93a26"/><rect x="3" width="1" height="4" fill="#2a9d8f"/></svg>
+   finanças
+  </div>
+  <button class="icn" type="button" id="tema" aria-label="Alternar tema claro ou escuro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+ </div>
+ <div class="wrap mes" id="barra-mes">
+  <button class="icn" type="button" data-acao="mes-ant" aria-label="Mês anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h2 id="mes-nome" aria-live="polite">—</h2>
+  <button class="icn" type="button" data-acao="mes-prox" aria-label="Próximo mês"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="icn hoje" type="button" data-acao="mes-hoje">Hoje</button>
+ </div>
+ <div class="listras"></div>
+</header>
+
+<main id="conteudo" class="wrap" tabindex="-1">
+ <section id="aba-resumo" aria-label="Resumo"></section>
+ <section id="aba-lancamentos" aria-label="Lançamentos" hidden></section>
+ <section id="aba-orcamento" aria-label="Orçamento" hidden></section>
+ <section id="aba-metas" aria-label="Metas" hidden></section>
+ <section id="aba-ajustes" aria-label="Ajustes" hidden></section>
+</main>
+
+<button class="fab" type="button" data-acao="novo"><span aria-hidden="true">+</span> Lançar</button>
+
+<nav class="abas" aria-label="Seções">
+ <ul>
+  <li><button type="button" data-aba="resumo" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Resumo</button></li>
+  <li><button type="button" data-aba="lancamentos"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lançamentos</button></li>
+  <li><button type="button" data-aba="orcamento"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Orçamento</button></li>
+  <li><button type="button" data-aba="metas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button></li>
+  <li><button type="button" data-aba="ajustes"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustes</button></li>
+ </ul>
+</nav>
+
+<!-- lançamento -->
+<dialog id="dlg-tx" aria-labelledby="tx-tit">
+ <form method="dialog" id="form-tx" novalidate>
+  <h3 id="tx-tit">Novo lançamento</h3>
+  <button class="icn fechar" type="button" data-fechar aria-label="Fechar">✕</button>
+  <div class="tipo" role="radiogroup" aria-label="Tipo">
+   <label><input type="radio" name="tipo" value="out" checked><span>Despesa</span></label>
+   <label><input type="radio" name="tipo" value="in"><span>Receita</span></label>
+  </div>
+  <div class="campo valor">
+   <label for="tx-valor">Valor (R$)</label>
+   <input id="tx-valor" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+  </div>
+  <div class="campo">
+   <label for="tx-desc">Descrição</label>
+   <input id="tx-desc" name="desc" maxlength="80" autocomplete="off" placeholder="Ex.: mercado, aluguel, freela" list="tx-sugestoes">
+   <datalist id="tx-sugestoes"></datalist>
+  </div>
+  <div class="linha">
+   <div class="campo"><label for="tx-cat">Categoria</label><select id="tx-cat" name="cat"></select></div>
+   <div class="campo"><label for="tx-data">Data</label><input id="tx-data" name="data" type="date" required></div>
+  </div>
+  <div class="campo"><label class="check"><input type="checkbox" name="pago" id="tx-pago" checked> <span id="tx-pago-txt">Já foi pago</span></label></div>
+  <div id="tx-repetir">
+   <div class="linha">
+    <div class="campo"><label for="tx-rep">Repetir</label>
+     <select id="tx-rep" name="rep">
+      <option value="nao">Não repetir</option>
+      <option value="fixo">Todo mês (fixo)</option>
+      <option value="parc">Parcelado</option>
+     </select></div>
+    <div class="campo" id="tx-vezes-c" hidden><label for="tx-vezes">Quantos meses</label><input id="tx-vezes" name="vezes" type="number" min="2" max="120" value="12" inputmode="numeric"></div>
+   </div>
+   <p class="dica" id="tx-rep-dica" hidden></p>
+  </div>
+  <div class="rodape">
+   <button class="btn perigo" type="button" id="tx-excluir" hidden>Excluir</button>
+   <button class="btn" type="button" data-fechar>Cancelar</button>
+   <button class="btn pri" type="submit">Salvar</button>
+  </div>
+ </form>
+</dialog>
+
+<!-- meta -->
+<dialog id="dlg-meta" aria-labelledby="meta-tit">
+ <form method="dialog" id="form-meta" novalidate>
+  <h3 id="meta-tit">Nova meta</h3>
+  <button class="icn fechar" type="button" data-fechar aria-label="Fechar">✕</button>
+  <div class="campo"><label for="meta-nome">Nome</label><input id="meta-nome" name="nome" maxlength="60" placeholder="Ex.: reserva de emergência, notebook novo" required></div>
+  <div class="linha">
+   <div class="campo"><label for="meta-alvo">Quanto quer juntar (R$)</label><input id="meta-alvo" name="alvo" inputmode="decimal" placeholder="0,00" required></div>
+   <div class="campo"><label for="meta-guard">Já guardado (R$)</label><input id="meta-guard" name="guardado" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="campo"><label for="meta-prazo">Prazo (opcional)</label><input id="meta-prazo" name="prazo" type="month"></div>
+  <div class="rodape">
+   <button class="btn perigo" type="button" id="meta-excluir" hidden>Excluir</button>
+   <button class="btn" type="button" data-fechar>Cancelar</button>
+   <button class="btn pri" type="submit">Salvar</button>
+  </div>
+ </form>
+</dialog>
+
+<!-- pergunta genérica -->
+<dialog id="dlg-ask" aria-labelledby="ask-tit">
+ <form method="dialog" id="form-ask" novalidate>
+  <h3 id="ask-tit"></h3>
+  <p id="ask-msg" class="dica" style="font-size:15px;margin:-6px 0 14px"></p>
+  <div class="campo" id="ask-campo" hidden><label for="ask-input" id="ask-label"></label><input id="ask-input" inputmode="decimal" autocomplete="off"></div>
+  <div class="rodape" id="ask-botoes"></div>
+ </form>
+</dialog>
+
+<input type="file" id="arquivo" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
