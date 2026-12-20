@@ -320,7 +320,7 @@ function rosca(itens, total) {
   return `<svg viewBox="0 0 42 42" role="img" aria-label="Despesas por categoria: ${esc(desc)}">
     <circle r="15.9155" cx="21" cy="21" fill="none" style="stroke:var(--sand)" stroke-width="6.5"/>${arcos}
     <text x="21" y="19.6" text-anchor="middle" font-size="3.3" style="fill:var(--mute)" font-family="DM Sans,sans-serif">despesas</text>
-    <text x="21" y="25" text-anchor="middle" font-size="${R(total).length > 12 ? 3.6 : 4.4}" font-weight="700" style="fill:var(--ink)" font-family="Chakra Petch,sans-serif">${esc(R(total))}</text></svg>`;
+    <text x="21" y="25" text-anchor="middle" font-size="${R(total).length > 12 ? 3.2 : R(total).length > 9 ? 3.7 : 4.4}" font-weight="700" style="fill:var(--ink)" font-family="Chakra Petch,sans-serif">${esc(R(total))}</text></svg>`;
 }
 
 function barras() {
@@ -410,7 +410,7 @@ function rResumo() {
     const resto = itens.slice(6).reduce((s, x) => s + x.v, 0);
     itens = [...itens.slice(0, 6), { nome: "Outras", cor: "#9a968c", v: resto }];
   }
-  const gastoReal = soma(itens);
+  const gastoReal = itens.reduce((s, i) => s + i.v, 0);
   h += `<div class="grid duas" style="margin-top:4px">
     <div><div class="tit"><h3>Para onde foi o dinheiro</h3></div><div class="card">${gastoReal ? `<div class="rosca">${rosca(itens, gastoReal)}<ul>${itens.map(i =>
       `<li><i class="dot" style="--c:${i.cor}"></i><span>${esc(i.nome)}</span><b class="num">${R(i.v)}</b><i>${Math.round(i.v / gastoReal * 100)}%</i></li>`).join("")}</ul></div>`
