@@ -288,9 +288,123 @@ function alertasSaude(k, sd) {
   return al;
 }
 
+/* ---------- análises: por dia, dia da semana, lugares, hábitos ---------- */
+const SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const SEMANA_CURTA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const nasSemana = i => (i === 0 || i === 6 ? "aos " : "às ") + SEMANA[i].toLowerCase() + "s";
+// data em que o gasto realmente aconteceu (a observação "Data real: dd/mm/aaaa" vale mais que a data do lançamento)
+function dataReal(t) {
+  const m = /Data real:\s*(\d{2})\/(\d{2})\/(\d{4})/.exec(t.obs || "");
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : t.data;
+}
+const diaSemana = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).getDay(); };
+const gastoFeito = t => t.tipo === "out" && !ehTransf(t) && (t.pago || t.data <= hoje());   // já aconteceu
+const nomeLugar = t => (t.desc || cat(t.cat).nome).replace(/\s*\(.*?\)\s*/g, " ").trim();
+
+function rAnalises() {
+  const agora = mesDe(hoje()), emCurso = mes === agora, ult = ultimoDia(mes);
+  const diasPassados = emCurso ? Number(hoje().slice(8)) : mes < agora ? ult : 0;
+  const doMesTodo = doMes(mes).filter(gastoFeito);
+  if (!doMesTodo.length) return `<div class="card vazio" style="margin-top:14px"><b>Sem gastos para analisar</b>${mes > agora ? `${esc(nomeMes(mes))} ainda não começou.` : `Nenhum gasto registrado em ${esc(nomeMes(mes))}.`}</div>`;
+  const varMes = doMesTodo.filter(t => !t.fixo);
+  const noMes = doMesTodo.filter(t => mesDe(dataReal(t)) === mes);     // pela data real
+  const fora = doMesTodo.length - noMes.length;
+  const total = soma(doMesTodo), totalVar = soma(varMes);
+
+  // por dia
+  const porDia = Array.from({ length: ult }, () => ({ v: 0, n: 0 }));
+  for (const t of noMes) { const d = Number(dataReal(t).slice(8)) - 1; porDia[d].v += t.valor; porDia[d].n++; }
+  const maior = porDia.reduce((b, x, i) => x.v > b.v ? { v: x.v, n: x.n, i } : b, { v: 0, n: 0, i: -1 });
+  const mediaDia = diasPassados ? totalVar / diasPassados : 0;
+  const semGasto = porDia.slice(0, diasPassados).filter(x => !x.n).length;
+  const futuros = emCurso ? soma(doMes(mes).filter(t => t.tipo === "out" && !ehTransf(t) && !t.pago && t.data > hoje())) : 0;
+  const projecao = emCurso ? total + mediaDia * (ult - diasPassados) + futuros : total;
+  const ticket = varMes.length ? totalVar / varMes.length : 0;
+
+  let h = `<div class="grid kpis" style="margin-top:14px">
+    <div class="card kpi" style="--c:var(--o)"><small>Média por dia</small><b class="num">${R(mediaDia)}</b><em>gastos do dia a dia</em></div>
+    <div class="card kpi" style="--c:var(--y)"><small>${emCurso ? "Previsão do mês" : "Total do mês"}</small><b class="num neg">${R(projecao)}</b><em>${emCurso ? "se seguir nesse ritmo" : `${doMesTodo.length} gastos`}</em></div>
+    <div class="card kpi" style="--c:var(--r)"><small>Gasto médio</small><b class="num">${R(ticket)}</b><em>${varMes.length} compras e Pix</em></div>
+    <div class="card kpi" style="--c:var(--g)"><small>Dias sem gastar</small><b class="num">${semGasto}</b><em>de ${diasPassados} ${diasPassados === 1 ? "dia" : "dias"}</em></div>
+  </div>`;
+
+  // gráfico dia a dia
+  const W = 620, H = 240, L = 8, T = 30, B = 34, ch = H - T - B, bw = (W - L * 2) / ult;
+  const max = Math.max(1, ...porDia.map(x => x.v));
+  let g = "";
+  if (mediaDia > 0) { const y = T + ch - Math.min(mediaDia, max) / max * ch; g += `<line x1="${L}" x2="${W - L}" y1="${y}" y2="${y}" style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W - L}" y="${y - 7}" text-anchor="end" font-size="20" font-weight="700" style="fill:var(--mute)">média ${esc(R(mediaDia))}</text>`; }
+  porDia.forEach((x, i) => {
+    const d = `${mes}-${p2(i + 1)}`, fds = [0, 6].includes(diaSemana(d)), hj = emCurso && i + 1 === diasPassados;
+    const hgt = x.v ? Math.max(3, x.v / max * ch) : 0;
+    const cor = i === maior.i ? "#d93a26" : fds ? "#ffb81c" : "#2a9d8f";
+    const info = `${SEMANA[diaSemana(d)]}, ${dataCurta(d)}: ${x.n ? `${R(x.v)} em ${x.n} ${x.n === 1 ? "gasto" : "gastos"}` : "nenhum gasto"}`;
+    g += `<rect x="${(L + i * bw + 1.5).toFixed(1)}" y="${T + ch - hgt}" width="${Math.max(2, bw - 3).toFixed(1)}" height="${hgt}" rx="2" fill="${cor}" ${hj ? `stroke="var(--ink)" stroke-width="2"` : ""}/>
+      <rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${ch}" fill="transparent" data-acao="dia" data-info="${esc(info)}" style="cursor:pointer"><title>${esc(info)}</title></rect>`;
+    if (i === 0 || (i + 1) % 5 === 0) g += `<text x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="20" style="fill:var(--mute)">${i + 1}</text>`;
+  });
+  h += `<div class="tit"><h3>Gastos dia a dia</h3><small>toque num dia</small></div>
+    <div class="card barras"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gastos por dia em ${esc(nomeMes(mes))}" font-family="DM Sans,sans-serif">${g}</svg>
+      <div class="legenda"><span><i class="dot" style="--c:#2a9d8f"></i>Dia útil</span><span><i class="dot" style="--c:#ffb81c"></i>Fim de semana</span><span><i class="dot" style="--c:#d93a26"></i>Maior dia</span></div>
+      ${maior.i >= 0 ? `<p class="destaque">Dia em que mais gastou: <b>${SEMANA[diaSemana(`${mes}-${p2(maior.i + 1)}`)].toLowerCase()}, ${dataCurta(`${mes}-${p2(maior.i + 1)}`)}</b>, com ${R(maior.v)} em ${maior.n} ${maior.n === 1 ? "gasto" : "gastos"}.</p>` : ""}
+      ${fora ? `<p class="dica" style="margin:6px 0 0">${fora} ${fora === 1 ? "lançamento feito" : "lançamentos feitos"} em outro mês (pela data real) ${fora === 1 ? "fica" : "ficam"} fora deste gráfico.</p>` : ""}
+    </div>`;
+
+  // dia da semana (mês atual + até 2 meses anteriores, pela data real)
+  const meses = [mes, ...historico(mes, 2)].sort();
+  const ini = `${meses[0]}-01`, fim = emCurso ? hoje() : `${mes}-${p2(ult)}`;
+  const sem = Array.from({ length: 7 }, () => ({ v: 0, n: 0, dias: 0 }));
+  for (let d = ini; d <= fim; d = iso(new Date(new Date(d + "T12:00").getTime() + 864e5))) sem[diaSemana(d)].dias++;
+  for (const t of S.tx) { if (!gastoFeito(t) || t.fixo) continue; const d = dataReal(t); if (d < ini || d > fim) continue; sem[diaSemana(d)].v += t.valor; sem[diaSemana(d)].n++; }
+  const medSem = sem.map((x, i) => ({ i, m: x.dias ? x.v / x.dias : 0, n: x.n }));
+  const ordem = [1, 2, 3, 4, 5, 6, 0], topo = medSem.reduce((b, x) => x.m > b.m ? x : b, medSem[0]), maxSem = Math.max(1, ...medSem.map(x => x.m));
+  const leve = medSem.filter(x => x.m > 0).reduce((b, x) => x.m < b.m ? x : b, topo);
+  h += `<div class="tit"><h3>Dia da semana</h3><small>${meses.length > 1 ? `últimos ${meses.length} meses` : esc(nomeMes(mes).toLowerCase())}</small></div>
+    <div class="card"><ul class="semana">${ordem.map(i => { const x = medSem[i]; return `<li class="${x.i === topo.i && x.m ? "top" : ""}"><span>${SEMANA_CURTA[i]}</span><i style="width:${(x.m / maxSem * 100).toFixed(1)}%"></i><b class="num">${R(x.m)}</b></li>`; }).join("")}</ul>
+      ${topo.m ? `<p class="destaque">Você gasta mais <b>${nasSemana(topo.i)}</b>: em média ${R(topo.m)} por dia${leve.i !== topo.i ? `, contra ${R(leve.m)} ${nasSemana(leve.i)}` : ""}.</p>` : ""}
+      <p class="dica" style="margin:4px 0 0">Média de gastos do dia a dia em cada dia da semana (sem contas fixas).</p></div>`;
+
+  // onde mais gasta
+  const lugares = {};
+  for (const t of varMes) { const k = nomeLugar(t).toLowerCase(); lugares[k] ||= { nome: nomeLugar(t), v: 0, n: 0, cor: cat(t.cat).cor }; lugares[k].v += t.valor; lugares[k].n++; }
+  const topL = Object.values(lugares).sort((a, b) => b.v - a.v).slice(0, 5);
+  const freq = Object.values(lugares).sort((a, b) => b.n - a.n || b.v - a.v)[0];
+  h += `<div class="grid duas"><div><div class="tit"><h3>Onde você mais gasta</h3></div><div class="card"><ol class="rank">${topL.map(x => `<li><i class="dot" style="--c:${x.cor}"></i><span>${esc(x.nome)}<small>${x.n} ${x.n === 1 ? "vez" : "vezes"}</small></span><b class="num">${R(x.v)}</b></li>`).join("")}</ol>
+      ${freq && freq.n > 2 ? `<p class="destaque">Mais frequente: <b>${esc(freq.nome)}</b>, ${freq.n} vezes no mês (${R(freq.v)}).</p>` : ""}</div></div>`;
+  const topG = [...varMes].sort((a, b) => b.valor - a.valor).slice(0, 5);
+  h += `<div><div class="tit"><h3>Maiores gastos</h3></div><ul class="lista">${topG.map(txItem).join("")}</ul></div></div>`;
+
+  // hábitos
+  const fds = varMes.filter(t => [0, 6].includes(diaSemana(dataReal(t)))), pFds = totalVar ? soma(fds) / totalVar : 0;
+  const pequenos = varMes.filter(t => t.valor < 30);
+  const naQuinzena = (t, a, b) => mesDe(dataReal(t)) === mes && Number(dataReal(t).slice(8)) >= a && Number(dataReal(t).slice(8)) <= b;
+  const q1 = soma(varMes.filter(t => naQuinzena(t, 1, 15))), q2 = soma(varMes.filter(t => naQuinzena(t, 16, 31)));
+  const assin = doMesTodo.filter(t => /assinatura/i.test(cat(t.cat).nome));
+  h += `<div class="tit"><h3>Hábitos do mês</h3></div><div class="card habitos">
+    <div><b class="num">${Math.round(pFds * 100)}%</b><span>dos gastos foram no fim de semana (${R(soma(fds))})</span></div>
+    <div><b class="num">${pequenos.length}</b><span>gastos pequenos, abaixo de R$ 30, que somaram ${R(soma(pequenos))}</span></div>
+    <div><b class="num">${R(q1)} · ${R(q2)}</b><span>${emCurso && diasPassados <= 15 ? "gastos da 1ª quinzena até agora" : `1ª e 2ª quinzena${q1 > q2 * 1.3 ? ": o começo do mês pesa mais" : q2 > q1 * 1.3 ? ": o fim do mês pesa mais" : ""}`}</span></div>
+    ${assin.length ? `<div><b class="num">${R(soma(assin))}</b><span>em assinaturas (${assin.map(t => esc(nomeLugar(t))).join(", ")}), ${R(soma(assin) * 12)} por ano</span></div>` : ""}
+  </div>`;
+
+  // comparação com o mês anterior
+  const ant = somaMes(mes, -1), gAnt = doMes(ant).filter(gastoFeito);
+  if (gAnt.length) {
+    const linhas = S.cats.out.filter(c => !c.transf).map(c => {
+      const a = soma(doMesTodo.filter(t => t.cat === c.id)), b = soma(gAnt.filter(t => t.cat === c.id));
+      return { c, a, b, d: a - b };
+    }).filter(x => x.a || x.b).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 6);
+    h += `<div class="tit"><h3>Comparado a ${esc(nomeMes(ant, true))}</h3><small>${emCurso ? "mês atual até agora" : ""}</small></div><div class="card"><ul class="compara">${linhas.map(x =>
+      `<li><i class="dot" style="--c:${x.c.cor}"></i><span>${esc(x.c.nome)}</span><small class="num">${R(x.b)} → ${R(x.a)}</small><b class="num ${x.d > 0 ? "neg" : "pos"}">${x.d > 0 ? "▲" : x.d < 0 ? "▼" : ""} ${R(Math.abs(x.d))}</b></li>`).join("")}</ul></div>`;
+  } else {
+    h += `<p class="dica" style="margin-top:18px;text-align:center">A comparação com o mês anterior aparece quando houver gastos em ${esc(nomeMes(ant).toLowerCase())}.</p>`;
+  }
+  return h;
+}
+
 /* ---------- estado da tela ---------- */
 let mes = mesDe(hoje());
 let aba = "resumo";
+let vista = "geral"; // dentro do Resumo: "geral" ou "analises"
 const filtro = { q: "", tipo: "todos" };
 
 /* ---------- pedaços de interface ---------- */
@@ -362,6 +476,10 @@ function rResumo() {
       <p class="dica" style="text-align:center;margin-top:14px">Tudo fica salvo na sua conta e aparece em qualquer aparelho em que você entrar.</p>`;
     return;
   }
+  const alterna = `<div class="seg vista" role="group" aria-label="Tipo de resumo">
+    <button type="button" data-acao="vista" data-v="geral" aria-pressed="${vista === "geral"}">Visão geral</button>
+    <button type="button" data-acao="vista" data-v="analises" aria-pressed="${vista === "analises"}">Análises</button></div>`;
+  if (vista === "analises") { el.innerHTML = alterna + rAnalises(); return; }
   const l = doMes(mes), t = totais(l), saldo = t.ent - t.sai, acum = saldoAte(mes);
   const guardou = t.ent > 0 ? Math.round(saldo / t.ent * 100) : null;
   let h = `<div class="grid kpis">
@@ -417,7 +535,7 @@ function rResumo() {
       : `<p class="vazio">Nenhuma despesa em ${esc(nomeMes(mes))}.</p>`}</div></div>
     <div><div class="tit"><h3>Últimos 6 meses</h3></div><div class="card barras">${barras()}</div></div>
   </div>`;
-  el.innerHTML = h;
+  el.innerHTML = alterna + h;
 }
 
 function rLancamentos() {
@@ -921,6 +1039,8 @@ document.addEventListener("click", async e => {
       aviso(t.pago ? (t.tipo === "in" ? "Marcado como recebido." : "Marcado como pago.") : "Marcado como pendente.");
       break;
     }
+    case "vista": vista = v; render(); break;
+    case "dia": aviso(el.dataset.info); break;
     case "filtro": filtro.tipo = v; for (const b of document.querySelectorAll('[data-acao="filtro"]')) b.setAttribute("aria-pressed", b.dataset.v === v); rLista(); break;
     case "ver-pendentes": filtro.tipo = "pend"; filtro.q = ""; irAba("lancamentos"); break;
     case "orc": {
