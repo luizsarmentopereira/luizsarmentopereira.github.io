@@ -304,8 +304,9 @@ const nomeLugar = t => (t.desc || cat(t.cat).nome).replace(/\s*\(.*?\)\s*/g, " "
 function rAnalises() {
   const agora = mesDe(hoje()), emCurso = mes === agora, ult = ultimoDia(mes);
   const diasPassados = emCurso ? Number(hoje().slice(8)) : mes < agora ? ult : 0;
-  const doMesTodo = doMes(mes).filter(gastoFeito);
-  if (!doMesTodo.length) return `<div class="card vazio" style="margin-top:14px"><b>Sem gastos para analisar</b>${mes > agora ? `${esc(nomeMes(mes))} ainda não começou.` : `Nenhum gasto registrado em ${esc(nomeMes(mes))}.`}</div>`;
+  const naCat = t => !anCat || t.cat === anCat;
+  const doMesTodo = doMes(mes).filter(t => gastoFeito(t) && naCat(t));
+  if (!doMesTodo.length) return `<div class="card vazio" style="margin-top:14px"><b>Sem gastos para analisar</b>${anCat ? `Nenhum gasto em ${esc(cat(anCat).nome)} em ${esc(nomeMes(mes))}.` : mes > agora ? `${esc(nomeMes(mes))} ainda não começou.` : `Nenhum gasto registrado em ${esc(nomeMes(mes))}.`}</div>`;
   const varMes = doMesTodo.filter(t => !t.fixo);
   const noMes = doMesTodo.filter(t => mesDe(dataReal(t)) === mes);     // pela data real
   const fora = doMesTodo.length - noMes.length;
@@ -354,7 +355,7 @@ function rAnalises() {
   const ini = `${meses[0]}-01`, fim = emCurso ? hoje() : `${mes}-${p2(ult)}`;
   const sem = Array.from({ length: 7 }, () => ({ v: 0, n: 0, dias: 0 }));
   for (let d = ini; d <= fim; d = iso(new Date(new Date(d + "T12:00").getTime() + 864e5))) sem[diaSemana(d)].dias++;
-  for (const t of S.tx) { if (!gastoFeito(t) || t.fixo) continue; const d = dataReal(t); if (d < ini || d > fim) continue; sem[diaSemana(d)].v += t.valor; sem[diaSemana(d)].n++; }
+  for (const t of S.tx) { if (!gastoFeito(t) || t.fixo || !naCat(t)) continue; const d = dataReal(t); if (d < ini || d > fim) continue; sem[diaSemana(d)].v += t.valor; sem[diaSemana(d)].n++; }
   const medSem = sem.map((x, i) => ({ i, m: x.dias ? x.v / x.dias : 0, n: x.n }));
   const ordem = [1, 2, 3, 4, 5, 6, 0], topo = medSem.reduce((b, x) => x.m > b.m ? x : b, medSem[0]), maxSem = Math.max(1, ...medSem.map(x => x.m));
   const leve = medSem.filter(x => x.m > 0).reduce((b, x) => x.m < b.m ? x : b, topo);
@@ -387,7 +388,7 @@ function rAnalises() {
   </div>`;
 
   // comparação com o mês anterior
-  const ant = somaMes(mes, -1), gAnt = doMes(ant).filter(gastoFeito);
+  const ant = somaMes(mes, -1), gAnt = doMes(ant).filter(t => gastoFeito(t) && naCat(t));
   if (gAnt.length) {
     const linhas = S.cats.out.filter(c => !c.transf).map(c => {
       const a = soma(doMesTodo.filter(t => t.cat === c.id)), b = soma(gAnt.filter(t => t.cat === c.id));
@@ -405,7 +406,14 @@ function rAnalises() {
 let mes = mesDe(hoje());
 let aba = "resumo";
 let vista = "geral"; // dentro do Resumo: "geral" ou "analises"
-const filtro = { q: "", tipo: "todos" };
+const filtro = { q: "", tipo: "todos", cat: "" };
+let anCat = ""; // categoria escolhida em Análises ("" = todas)
+// caixa de escolha de categoria (despesas e, se pedido, receitas)
+function seletorCat(id, valor, comReceitas, rotulo) {
+  const op = l => l.map(c => `<option value="${esc(c.id)}"${c.id === valor ? " selected" : ""}>${esc(c.nome)}</option>`).join("");
+  return `<label class="sr" for="${id}">Filtrar por categoria</label><select id="${id}" class="sel-cat${valor ? " ativo" : ""}">
+    <option value="">${rotulo}</option>${comReceitas ? `<optgroup label="Despesas">${op(S.cats.out)}</optgroup><optgroup label="Receitas">${op(S.cats.in)}</optgroup>` : op(S.cats.out.filter(c => !c.transf))}</select>`;
+}
 
 /* ---------- pedaços de interface ---------- */
 function txItem(t) {
@@ -479,7 +487,7 @@ function rResumo() {
   const alterna = `<div class="seg vista" role="group" aria-label="Tipo de resumo">
     <button type="button" data-acao="vista" data-v="geral" aria-pressed="${vista === "geral"}">Visão geral</button>
     <button type="button" data-acao="vista" data-v="analises" aria-pressed="${vista === "analises"}">Análises</button></div>`;
-  if (vista === "analises") { el.innerHTML = alterna + rAnalises(); return; }
+  if (vista === "analises") { el.innerHTML = alterna + `<div class="filtro-an">${seletorCat("an-cat", anCat, false, "Todas as despesas")}</div>` + rAnalises(); return; }
   const l = doMes(mes), t = totais(l), saldo = t.ent - t.sai, acum = saldoAte(mes);
   const guardou = t.ent > 0 ? Math.round(saldo / t.ent * 100) : null;
   let h = `<div class="grid kpis">
@@ -531,7 +539,8 @@ function rResumo() {
   const gastoReal = itens.reduce((s, i) => s + i.v, 0);
   h += `<div class="grid duas" style="margin-top:4px">
     <div><div class="tit"><h3>Para onde foi o dinheiro</h3></div><div class="card">${gastoReal ? `<div class="rosca">${rosca(itens, gastoReal)}<ul>${itens.map(i =>
-      `<li><i class="dot" style="--c:${i.cor}"></i><span>${esc(i.nome)}</span><b class="num">${R(i.v)}</b><i>${Math.round(i.v / gastoReal * 100)}%</i></li>`).join("")}</ul></div>`
+      `<li>${i.id ? `<button type="button" class="leg" data-acao="ver-cat" data-id="${esc(i.id)}" aria-label="Ver lançamentos de ${esc(i.nome)}">` : `<span class="leg">`}<i class="dot" style="--c:${i.cor}"></i><span>${esc(i.nome)}</span><b class="num">${R(i.v)}</b><i>${Math.round(i.v / gastoReal * 100)}%</i>${i.id ? "</button>" : "</span>"}</li>`).join("")}</ul></div>
+      <p class="dica" style="margin:8px 0 0">Toque numa categoria para ver os lançamentos dela.</p>`
       : `<p class="vazio">Nenhuma despesa em ${esc(nomeMes(mes))}.</p>`}</div></div>
     <div><div class="tit"><h3>Últimos 6 meses</h3></div><div class="card barras">${barras()}</div></div>
   </div>`;
@@ -544,6 +553,7 @@ function rLancamentos() {
   el.innerHTML = `<div class="filtros">
       <label class="sr" for="busca">Buscar lançamentos</label>
       <input id="busca" type="search" placeholder="Buscar por descrição ou categoria" value="${esc(filtro.q)}" autocomplete="off">
+      ${seletorCat("f-cat", filtro.cat, true, "Todas as categorias")}
       <div class="seg" role="group" aria-label="Filtrar">${op.map(([v, n]) => `<button type="button" data-acao="filtro" data-v="${v}" aria-pressed="${filtro.tipo === v}">${n}</button>`).join("")}</div>
     </div><div id="lista-tx"></div>`;
   rLista();
@@ -553,13 +563,15 @@ function rLista() {
   const q = filtro.q.trim().toLowerCase();
   let l = doMes(mes).filter(t => {
     if (filtro.tipo === "pend" && t.pago) return false;
+    if (filtro.cat && t.cat !== filtro.cat) return false;
     if ((filtro.tipo === "in" || filtro.tipo === "out") && t.tipo !== filtro.tipo) return false;
     if (q && !`${t.desc} ${cat(t.cat).nome} ${t.obs || ""}`.toLowerCase().includes(q)) return false;
     return true;
   });
   ordenar(l);
   if (!l.length) {
-    box.innerHTML = `<div class="card vazio"><b>${q || filtro.tipo !== "todos" ? "Nada encontrado" : "Nenhum lançamento"}</b>${q || filtro.tipo !== "todos" ? "Tente outra busca ou outro filtro." : `Ainda não há nada em ${esc(nomeMes(mes))}. Toque em “Lançar” para começar.`}</div>`;
+    const filtrando = q || filtro.tipo !== "todos" || filtro.cat;
+    box.innerHTML = `<div class="card vazio"><b>${filtrando ? "Nada encontrado" : "Nenhum lançamento"}</b>${filtrando ? `Nada ${filtro.cat ? `em ${esc(cat(filtro.cat).nome)} ` : ""}neste mês com esse filtro.${filtro.cat ? ` <button class="lnk" type="button" data-acao="limpar-cat">Ver todas as categorias</button>` : ""}` : `Ainda não há nada em ${esc(nomeMes(mes))}. Toque em “Lançar” para começar.`}</div>`;
     return;
   }
   let h = "", dia = "";
@@ -1042,6 +1054,8 @@ document.addEventListener("click", async e => {
     case "vista": vista = v; render(); break;
     case "dia": aviso(el.dataset.info); break;
     case "filtro": filtro.tipo = v; for (const b of document.querySelectorAll('[data-acao="filtro"]')) b.setAttribute("aria-pressed", b.dataset.v === v); rLista(); break;
+    case "ver-cat": filtro.cat = id; filtro.tipo = "todos"; filtro.q = ""; irAba("lancamentos"); break;
+    case "limpar-cat": filtro.cat = ""; rLancamentos(); break;
     case "ver-pendentes": filtro.tipo = "pend"; filtro.q = ""; irAba("lancamentos"); break;
     case "orc": {
       const c = cat(id), atual = Number(S.orc[id]) || 0;
@@ -1109,6 +1123,8 @@ document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.catNome) { const c = cat(t.dataset.catNome); const n = t.value.trim().slice(0, 30); if (c.id && n) { c.nome = n; salvar(); aviso("Categoria renomeada."); } else t.value = c.nome; }
   else if (t.dataset.catCor) { const c = cat(t.dataset.catCor); if (c.id) { c.cor = corOk(t.value); salvar(); } }
+  else if (t.id === "f-cat") { filtro.cat = t.value; t.classList.toggle("ativo", !!t.value); rLista(); }
+  else if (t.id === "an-cat") { anCat = t.value; render(); }
   else if (t.id === "cfg-poup") { const n = Math.min(80, Math.max(0, Math.round(Number(t.value) || 0))); t.value = n; S.config.poupanca = n; salvar(); aviso(`Vamos separar ${n}% da renda para guardar.`); }
   else if (t.id === "saldo-ini") { const n = t.value.trim() ? r2(num(t.value)) : 0; if (Number.isNaN(n)) { aviso("Valor inválido."); t.value = paraCampo(S.saldoInicial); return; } S.saldoInicial = n; salvar(); aviso("Saldo inicial salvo."); }
 });

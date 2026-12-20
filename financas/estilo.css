@@ -257,3 +257,13 @@ dialog h3{font-size:21px;margin-bottom:14px;padding-right:40px}
 .compara li span{flex:1}
 .compara li small{color:var(--mute);font-size:12.5px}
 .compara li b{min-width:92px;text-align:right}
+
+/* filtro por categoria */
+.sel-cat{flex:1 1 180px;width:auto;padding:9px 10px;font-size:15px}
+.sel-cat.ativo{border-color:var(--o);box-shadow:inset 0 0 0 1px var(--o);font-weight:700}
+.filtro-an{margin:10px 0 0}.filtro-an .sel-cat{width:100%}
+.rosca li .leg{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:3px 0;text-align:left;color:inherit;font-size:14px}
+.rosca li .leg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rosca li .leg i:last-child{font-style:normal;color:var(--mute);font-size:12.5px;width:38px;text-align:right}
+button.leg:hover span{text-decoration:underline}
+.rosca li i.dot{width:12px;height:12px}
